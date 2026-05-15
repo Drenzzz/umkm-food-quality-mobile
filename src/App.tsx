@@ -10,6 +10,8 @@ import ResultPage from "./pages/app/ResultPage"
 import ProfilePage from "./pages/app/ProfilePage"
 import AdminDashboard from "./pages/admin/AdminDashboard"
 import AdminDetectionsPage from "./pages/admin/AdminDetectionsPage"
+import ProtectedRoute from "./components/route-guards/ProtectedRoute"
+import AdminRoute from "./components/route-guards/AdminRoute"
 
 function App() {
   return (
@@ -20,20 +22,26 @@ function App() {
         <Route path="/register" element={<RegisterPage />} />
 
         {/* App Routes (User) */}
-        <Route path="/app" element={<AppLayout />}>
-          <Route index element={<Navigate to="/app/detect" replace />} />
-          <Route path="detect" element={<DetectPage />} />
-          <Route path="history" element={<HistoryPage />} />
-          <Route path="history/:detectionId" element={<HistoryDetailPage />} />
-          <Route path="result/:detectionId" element={<ResultPage />} />
-          <Route path="profile" element={<ProfilePage />} />
+        <Route element={<ProtectedRoute />}>
+          <Route path="/app" element={<AppLayout />}>
+            <Route index element={<Navigate to="/app/detect" replace />} />
+            <Route path="detect" element={<DetectPage />} />
+            <Route path="history" element={<HistoryPage />} />
+            <Route path="history/:detectionId" element={<HistoryDetailPage />} />
+            <Route path="result/:detectionId" element={<ResultPage />} />
+            <Route path="profile" element={<ProfilePage />} />
+          </Route>
         </Route>
 
         {/* Admin Routes */}
-        <Route path="/admin" element={<AdminLayout />}>
-          <Route index element={<Navigate to="/admin/dashboard" replace />} />
-          <Route path="dashboard" element={<AdminDashboard />} />
-          <Route path="detections" element={<AdminDetectionsPage />} />
+        <Route element={<ProtectedRoute />}>
+          <Route element={<AdminRoute />}>
+            <Route path="/admin" element={<AdminLayout />}>
+              <Route index element={<Navigate to="/admin/dashboard" replace />} />
+              <Route path="dashboard" element={<AdminDashboard />} />
+              <Route path="detections" element={<AdminDetectionsPage />} />
+            </Route>
+          </Route>
         </Route>
 
         {/* Default redirect */}

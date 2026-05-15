@@ -15,6 +15,12 @@ export default function AdminLayout() {
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
           <h1 className="text-xl font-bold">Admin Panel</h1>
           <nav className="flex gap-4">
+            <Link
+              to="/app/detect"
+              className="text-sm text-muted-foreground"
+            >
+              Back to App
+            </Link>
             {navItems.map((item) => (
               <Link
                 key={item.path}

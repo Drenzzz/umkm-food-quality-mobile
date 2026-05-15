@@ -1,7 +1,11 @@
 import { Outlet, Link, useLocation } from "react-router-dom"
 
+import { getStoredUser, isAdminUser } from "@/lib/auth"
+
 export default function AppLayout() {
   const location = useLocation()
+  const user = getStoredUser()
+  const showAdminLink = isAdminUser(user)
 
   const navItems = [
     { path: "/app/detect", label: "Detect" },
@@ -29,6 +33,14 @@ export default function AppLayout() {
                 {item.label}
               </Link>
             ))}
+            {showAdminLink ? (
+              <Link
+                to="/admin/dashboard"
+                className={`text-sm ${location.pathname.startsWith("/admin") ? "font-bold text-primary" : "text-muted-foreground"}`}
+              >
+                Admin
+              </Link>
+            ) : null}
           </nav>
         </div>
       </header>
