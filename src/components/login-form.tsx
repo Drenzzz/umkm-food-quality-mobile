@@ -1,14 +1,48 @@
+import { useState } from "react"
+import { Link, useNavigate } from "react-router-dom"
+
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Field, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
+import { fetchCurrentUser, loginUser } from "@/lib/api"
+import { setStoredToken, setStoredUser } from "@/lib/auth"
 
 export function LoginForm({
   className,
   ...props
 }: React.ComponentProps<"form">) {
+  const navigate = useNavigate()
+  const [email, setEmail] = useState("")
+  const [password, setPassword] = useState("")
+  const [errorMessage, setErrorMessage] = useState("")
+  const [isSubmitting, setIsSubmitting] = useState(false)
+
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    setErrorMessage("")
+    setIsSubmitting(true)
+
+    try {
+      const loginResponse = await loginUser({ email, password })
+      setStoredToken(loginResponse.access_token)
+      const user = await fetchCurrentUser(loginResponse.access_token)
+      setStoredUser(user)
+
+      if (user.role === "admin") {
+        navigate("/admin/dashboard", { replace: true })
+      } else {
+        navigate("/app/detect", { replace: true })
+      }
+    } catch (error) {
+      setErrorMessage(error instanceof Error ? error.message : "Login failed")
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
   return (
-    <form className={cn("flex flex-col gap-6", className)} {...props}>
+    <form className={cn("flex flex-col gap-6", className)} onSubmit={handleSubmit} {...props}>
       {/* Logo */}
       <div className="flex justify-center">
         <div className="w-16 h-16 bg-muted rounded-lg flex items-center justify-center">
@@ -31,6 +65,8 @@ export function LoginForm({
             placeholder="email@example.com"
             required
             className="bg-background"
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
           />
         </Field>
 
@@ -42,24 +78,30 @@ export function LoginForm({
             placeholder="••••••••"
             required
             className="bg-background"
+            value={password}
+            onChange={(event) => setPassword(event.target.value)}
           />
         </Field>
 
+        {errorMessage ? (
+          <p className="text-sm text-destructive">{errorMessage}</p>
+        ) : null}
+
         {/* Submit Button */}
-        <Button type="submit" className="w-full" size="lg">
-          MASUK
+        <Button type="submit" className="w-full" size="lg" disabled={isSubmitting}>
+          {isSubmitting ? "MASUK..." : "MASUK"}
         </Button>
       </div>
 
       {/* Sign Up Link */}
       <p className="text-center text-sm text-muted-foreground">
         Belum punya akun?{" "}
-        <a
-          href="/register"
+        <Link
+          to="/register"
           className="underline underline-offset-4 font-medium hover:text-primary"
         >
           Daftar
-        </a>
+        </Link>
       </p>
     </form>
   )
