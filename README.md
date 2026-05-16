@@ -1,21 +1,65 @@
-# React + TypeScript + Vite
+# Mobile App
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Project ini adalah mobile client berbasis React + Vite yang dibungkus dengan Capacitor untuk Android.
 
-Currently, two official plugins are available:
+## Development Scripts
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+bun run dev
+bun run build
+bun run cap:sync android
+bun run cap:open:android
+```
 
-## React Compiler
+## Backend URL Strategy
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+Salin file environment lebih dulu:
 
-Note: This will impact Vite dev & build performances.
+```bash
+cp .env.example .env
+```
 
-## Expanding the ESLint configuration
+Gunakan nilai `VITE_API_BASE_URL` sesuai mode testing:
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- Browser local:
+
+```bash
+VITE_API_BASE_URL=http://localhost:8000
+```
+
+- Android emulator:
+
+```bash
+VITE_API_BASE_URL=http://10.0.2.2:8000
+```
+
+- Physical device pada jaringan yang sama:
+
+```bash
+VITE_API_BASE_URL=http://192.168.x.x:8000
+```
+
+## Android Workflow
+
+Urutan dasar untuk build dan sync Android:
+
+```bash
+bun run build
+bun run cap:sync android
+```
+
+Jika ingin buka Android Studio:
+
+```bash
+bun run cap:open:android
+```
+
+## Notes
+
+- `localhost` hanya valid untuk browser web yang berjalan di mesin yang sama dengan backend.
+- Untuk Android emulator, backend lokal laptop harus diakses lewat `10.0.2.2`.
+- Untuk device fisik, backend lokal laptop harus diakses lewat IP LAN laptop.
+- Jika backend belum online, pastikan laptop dan device berada pada jaringan yang sama.
 
 ```js
 export default defineConfig([
