@@ -1,7 +1,12 @@
+import { Navigate, useParams } from "react-router-dom"
+
+
 export default function HistoryDetailPage() {
-  return (
-    <div className="p-4">
-      <h1 className="text-2xl font-bold">History Detail Page</h1>
-    </div>
-  )
+  const { detectionId } = useParams()
+
+  if (!detectionId) {
+    return <Navigate to="/app/history" replace />
+  }
+
+  return <Navigate to={`/app/result/${detectionId}`} replace />
 }

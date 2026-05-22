@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Field, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { fetchCurrentUser, loginUser } from "@/lib/api"
-import { setStoredToken, setStoredUser } from "@/lib/auth"
+import { setAuthReady, setStoredToken, setStoredUser } from "@/lib/auth"
 
 export function LoginForm({
   className,
@@ -28,6 +28,7 @@ export function LoginForm({
       setStoredToken(loginResponse.access_token)
       const user = await fetchCurrentUser(loginResponse.access_token)
       setStoredUser(user)
+      setAuthReady()
 
       if (user.role === "admin") {
         navigate("/admin/dashboard", { replace: true })

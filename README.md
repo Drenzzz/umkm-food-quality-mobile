@@ -33,6 +33,12 @@ VITE_API_BASE_URL=http://localhost:8000
 VITE_API_BASE_URL=http://10.0.2.2:8000
 ```
 
+- Android device via USB `adb reverse` (recommended for development):
+
+```bash
+VITE_API_BASE_URL=http://127.0.0.1:8000
+```
+
 - Physical device pada jaringan yang sama:
 
 ```bash
@@ -54,12 +60,27 @@ Jika ingin buka Android Studio:
 bun run cap:open:android
 ```
 
+Jika testing dengan device fisik via USB, aktifkan tunnel backend lokal lebih dulu:
+
+```bash
+bun run android:reverse
+```
+
+Dengan mode ini, app Android bisa mengakses backend laptop lewat `http://127.0.0.1:8000`.
+
+Jalankan app ke device fisik dengan:
+
+```bash
+bun run android:run
+```
+
 ## Notes
 
 - `localhost` hanya valid untuk browser web yang berjalan di mesin yang sama dengan backend.
 - Untuk Android emulator, backend lokal laptop harus diakses lewat `10.0.2.2`.
-- Untuk device fisik, backend lokal laptop harus diakses lewat IP LAN laptop.
-- Jika backend belum online, pastikan laptop dan device berada pada jaringan yang sama.
+- Untuk Android device via `adb reverse`, backend lokal laptop harus diakses lewat `127.0.0.1`.
+- Untuk device fisik via WiFi, backend lokal laptop harus diakses lewat IP LAN laptop.
+- Jika WiFi/LAN memblok koneksi antar device, gunakan mode USB `adb reverse`.
 
 ```js
 export default defineConfig([

@@ -1,5 +1,7 @@
 import { Outlet, Link, useLocation } from "react-router-dom"
 
+import { cn } from "@/lib/utils"
+
 export default function AdminLayout() {
   const location = useLocation()
 
@@ -10,26 +12,29 @@ export default function AdminLayout() {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Header */}
-      <header className="border-b">
-        <div className="container mx-auto px-4 py-4 flex items-center justify-between">
-          <h1 className="text-xl font-bold">Admin Panel</h1>
-          <nav className="flex gap-4">
+      <header className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+        <div className="mx-auto flex max-w-md flex-col gap-4 px-5 py-4">
+          <div className="flex items-center justify-between gap-4">
+            <h1 className="text-xl font-bold tracking-tight">Admin Panel</h1>
             <Link
               to="/app/detect"
-              className="text-sm text-muted-foreground"
+              className="text-sm font-medium text-muted-foreground hover:text-foreground"
             >
               Back to App
             </Link>
+          </div>
+
+          <nav className="grid grid-cols-2 gap-2">
             {navItems.map((item) => (
               <Link
                 key={item.path}
                 to={item.path}
-                className={`text-sm ${
+                className={cn(
+                  "rounded-full border px-4 py-2 text-center text-sm font-medium transition-colors",
                   location.pathname === item.path
-                    ? "font-bold text-primary"
-                    : "text-muted-foreground"
-                }`}
+                    ? "border-primary bg-primary text-primary-foreground"
+                    : "border-border text-muted-foreground hover:text-foreground"
+                )}
               >
                 {item.label}
               </Link>
@@ -38,8 +43,7 @@ export default function AdminLayout() {
         </div>
       </header>
 
-      {/* Main Content */}
-      <main className="container mx-auto px-4 py-8">
+      <main className="mx-auto max-w-md px-4 py-6">
         <Outlet />
       </main>
     </div>

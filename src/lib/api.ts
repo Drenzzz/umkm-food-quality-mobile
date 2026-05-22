@@ -1,3 +1,5 @@
+import { Capacitor, CapacitorHttp } from "@capacitor/core"
+
 import type { AuthUser } from "@/lib/auth"
 
 
@@ -8,6 +10,83 @@ type LoginResponse = {
   access_token: string
   token_type: string
   expires_in_minutes: number
+}
+
+
+export type DetectResponse = {
+  id: number
+  label: string
+  label_key: string
+  confidence_score: number
+  raw_score: number
+  threshold_used: number
+  model_version: string
+  explanation: string
+  image_url: string
+  created_at: string
+}
+
+
+export type HistoryListItem = {
+  id: number
+  label: string
+  label_key: string
+  confidence_score: number
+  image_url: string
+  created_at: string
+}
+
+
+export type HistoryDetailResponse = {
+  id: number
+  label: string
+  label_key: string
+  confidence_score: number
+  raw_score: number
+  threshold_used: number
+  model_version: string
+  explanation: string
+  image_url: string
+  created_at: string
+}
+
+
+export type AdminDashboardResponse = {
+  total_detections: number
+  total_layak_jual: number
+  total_tidak_layak_jual: number
+  active_model_version: string
+}
+
+
+export type AdminDetectionItem = {
+  id: number
+  user_id: number
+  label: string
+  label_key: string
+  confidence_score: number
+  model_version: string
+  created_at: string
+}
+
+
+export type AdminDetectionDetailResponse = {
+  id: number
+  user_id: number
+  label: string
+  label_key: string
+  confidence_score: number
+  raw_score: number
+  threshold_used: number
+  model_version: string
+  explanation: string
+  image_url: string
+  created_at: string
+}
+
+
+export type AdminDetectionListResponse = {
+  items: AdminDetectionItem[]
 }
 
 
@@ -24,56 +103,209 @@ type LoginPayload = {
 }
 
 
+type DetectPayload = {
+  image_url: string
+}
+
+
 export async function registerUser(payload: RegisterPayload): Promise<AuthUser> {
-  const response = await fetch(`${API_BASE_URL}/auth/register`, {
+  return request<AuthUser>("/auth/register", {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(payload),
+    data: payload,
   })
-
-  if (!response.ok) {
-    throw new Error(await extractErrorMessage(response))
-  }
-
-  return (await response.json()) as AuthUser
 }
 
 
 export async function loginUser(payload: LoginPayload): Promise<LoginResponse> {
-  const response = await fetch(`${API_BASE_URL}/auth/login`, {
+  return request<LoginResponse>("/auth/login", {
     method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(payload),
+    data: payload,
   })
-
-  if (!response.ok) {
-    throw new Error(await extractErrorMessage(response))
-  }
-
-  return (await response.json()) as LoginResponse
 }
 
 
 export async function fetchCurrentUser(token: string): Promise<AuthUser> {
-  const response = await fetch(`${API_BASE_URL}/auth/me`, {
+  return request<AuthUser>("/auth/me", {
+    method: "GET",
     headers: {
       Authorization: `Bearer ${token}`,
     },
   })
-
-  if (!response.ok) {
-    throw new Error(await extractErrorMessage(response))
-  }
-
-  return (await response.json()) as AuthUser
 }
 
 
-async function extractErrorMessage(response: Response): Promise<string> {
+export async function detectProduct(token: string, payload: DetectPayload): Promise<DetectResponse> {
+  return request<DetectResponse>("/detect", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    data: payload,
+  })
+}
+
+
+export type HistoryListResponse = {
+  items: HistoryListItem[]
+}
+
+
+export async function fetchHistoryList(token: string): Promise<HistoryListResponse> {
+  return request<HistoryListResponse>("/history", {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  })
+}
+
+
+export async function fetchHistoryDetail(token: string, detectionId: string): Promise<HistoryDetailResponse> {
+  return request<HistoryDetailResponse>(`/history/${detectionId}`, {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  })
+}
+
+
+export async function fetchLatestHistory(token: string): Promise<HistoryDetailResponse> {
+  return request<HistoryDetailResponse>("/history/latest", {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  })
+}
+
+
+export async function fetchAdminDashboard(token: string): Promise<AdminDashboardResponse> {
+  return request<AdminDashboardResponse>("/admin/dashboard", {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  })
+}
+
+
+export async function fetchAdminDetections(token: string): Promise<AdminDetectionListResponse> {
+  return request<AdminDetectionListResponse>("/admin/detections", {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  })
+}
+
+
+export async function fetchAdminDetectionDetail(token: string, detectionId: string): Promise<AdminDetectionDetailResponse> {
+  return request<AdminDetectionDetailResponse>(`/admin/detections/${detectionId}`, {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  })
+}
+
+
+type RequestOptions = {
+  method: "GET" | "POST"
+  headers?: Record<string, string>
+  data?: unknown
+}
+
+
+class HttpRequestError extends Error {
+  status: number
+
+  constructor(status: number, message: string) {
+    super(message)
+    this.name = "HttpRequestError"
+    this.status = status
+  }
+}
+
+
+function buildRequestUrl(path: string): string {
+  return `${API_BASE_URL}${path}`
+}
+
+
+async function request<T>(path: string, options: RequestOptions): Promise<T> {
+  const url = buildRequestUrl(path)
+
+  if (Capacitor.isNativePlatform()) {
+    try {
+      const response = await CapacitorHttp.request({
+        url,
+        method: options.method,
+        headers: {
+          "Content-Type": "application/json",
+          ...options.headers,
+        },
+        data: options.data,
+      })
+
+      if (response.status < 200 || response.status >= 300) {
+        throw new HttpRequestError(response.status, extractNativeErrorMessage(response.status, response.data))
+      }
+
+      return response.data as T
+    } catch (error) {
+      if (error instanceof HttpRequestError) {
+        throw error
+      }
+
+      const nativeError = error instanceof Error ? error.message : "Unknown native request error"
+
+      try {
+        return await fetchRequest<T>(url, options)
+      } catch (fetchError) {
+        if (fetchError instanceof Error) {
+          throw new Error(`Native request failed for ${url}: ${nativeError}. Fetch fallback failed: ${fetchError.message}`, { cause: fetchError })
+        }
+
+        throw new Error(`Native request failed for ${url}: ${nativeError}. Fetch fallback failed.`, { cause: fetchError })
+      }
+    }
+  }
+
+  return fetchRequest<T>(url, options)
+}
+
+
+async function fetchRequest<T>(url: string, options: RequestOptions): Promise<T> {
+  const response = await fetch(url, {
+    method: options.method,
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
+    body: options.data ? JSON.stringify(options.data) : undefined,
+  })
+
+  if (!response.ok) {
+    throw new HttpRequestError(response.status, await extractFetchErrorMessage(response))
+  }
+
+  return (await response.json()) as T
+}
+
+
+function extractNativeErrorMessage(status: number, data: unknown): string {
+  if (typeof data === "object" && data !== null && "detail" in data) {
+    const detail = (data as { detail?: unknown }).detail
+    if (typeof detail === "string") {
+      return detail
+    }
+  }
+  return `Request failed with status ${status}`
+}
+
+
+async function extractFetchErrorMessage(response: Response): Promise<string> {
   try {
     const payload = (await response.json()) as { detail?: string }
     return payload.detail ?? `Request failed with status ${response.status}`
