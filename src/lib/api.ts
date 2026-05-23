@@ -90,6 +90,26 @@ export type AdminDetectionListResponse = {
 }
 
 
+export type AdminModelItemResponse = {
+  experiment_id: string
+  model_family: string
+  threshold: number
+  status: string
+  is_active: boolean
+  model_file_available: boolean
+  class_indices_file_available: boolean
+  passed_quality_gate: boolean | null
+  collapse_flags: string[]
+  quality_sample_count: number | null
+}
+
+
+export type AdminModelRegistryResponse = {
+  active_model_id: string
+  models: AdminModelItemResponse[]
+}
+
+
 type RegisterPayload = {
   name: string
   email: string
@@ -202,6 +222,16 @@ export async function fetchAdminDetections(token: string): Promise<AdminDetectio
 
 export async function fetchAdminDetectionDetail(token: string, detectionId: string): Promise<AdminDetectionDetailResponse> {
   return request<AdminDetectionDetailResponse>(`/admin/detections/${detectionId}`, {
+    method: "GET",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  })
+}
+
+
+export async function fetchAdminModels(token: string): Promise<AdminModelRegistryResponse> {
+  return request<AdminModelRegistryResponse>("/admin/models", {
     method: "GET",
     headers: {
       Authorization: `Bearer ${token}`,
