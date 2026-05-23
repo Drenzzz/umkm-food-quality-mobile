@@ -41,6 +41,11 @@ function DetailRow({ label, value }: { label: string; value: string | number }) 
 }
 
 
+function formatNumericValue(value: number): string {
+  return Number.isInteger(value) ? String(value) : value.toFixed(6)
+}
+
+
 export default function AdminDetectionDetailPage() {
   const navigate = useNavigate()
   const { detectionId } = useParams()
@@ -148,10 +153,22 @@ export default function AdminDetectionDetailPage() {
         <CardContent className="grid grid-cols-2 gap-4 p-4 pt-0">
           <DetailRow label="Detection ID" value={`#${detail.id}`} />
           <DetailRow label="User ID" value={`#${detail.user_id}`} />
-          <DetailRow label="Raw Score" value={detail.raw_score} />
-          <DetailRow label="Threshold" value={detail.threshold_used} />
+          <DetailRow label="Raw Score" value={formatNumericValue(detail.raw_score)} />
+          <DetailRow label="Threshold" value={formatNumericValue(detail.threshold_used)} />
           <DetailRow label="Model Version" value={detail.model_version} />
           <DetailRow label="Label Key" value={detail.label_key} />
+        </CardContent>
+      </Card>
+
+      <Card className="rounded-xl border border-border py-0 shadow-none">
+        <CardHeader className="px-4 pt-4">
+          <CardTitle>Inference Metadata</CardTitle>
+        </CardHeader>
+        <CardContent className="grid grid-cols-2 gap-4 p-4 pt-0">
+          <DetailRow label="Active Model" value={detail.active_model_id} />
+          <DetailRow label="Prediction Mode" value={detail.prediction_mode} />
+          <DetailRow label="Class Index Layak" value={detail.class_indices.layak_jual ?? "N/A"} />
+          <DetailRow label="Class Index Tidak Layak" value={detail.class_indices.tidak_layak_jual ?? "N/A"} />
         </CardContent>
       </Card>
 

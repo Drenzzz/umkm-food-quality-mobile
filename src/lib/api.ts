@@ -82,6 +82,9 @@ export type AdminDetectionDetailResponse = {
   explanation: string
   image_url: string
   created_at: string
+  active_model_id: string
+  prediction_mode: string
+  class_indices: Record<string, number>
 }
 
 
