@@ -4,27 +4,23 @@ import { Image as ImageIcon } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { fetchHistoryDetail, fetchLatestHistory, type HistoryDetailResponse } from "@/lib/api"
 import { getStoredToken } from "@/lib/auth"
+import { cn } from "@/lib/utils"
 
 
-function formatMetadataValue(value: number): string {
-  return Number.isInteger(value) ? String(value) : value.toFixed(6)
+function getLabelVariant(labelKey: string): "default" | "destructive" {
+  return labelKey === "layak_jual" ? "default" : "destructive"
 }
 
 
-function getConfidenceDescription(result: HistoryDetailResponse): string {
-  return `This score shows confidence for the predicted label '${result.label_key}', not a general product quality percentage.`
-}
-
-
-function getThresholdDescription(result: HistoryDetailResponse): string {
-  if (result.label_key === "tidak_layak_jual") {
-    return `The result becomes '${result.label_key}' when raw score is equal to or above the active threshold.`
+function getExplanationText(result: HistoryDetailResponse): string {
+  if (result.label_key === "layak_jual") {
+    return "Produk terdeteksi memenuhi indikator visual kelayakan. Warna, bentuk, dan kondisi permukaan terlihat wajar."
   }
 
-  return `The result stays '${result.label_key}' when raw score is below the active threshold.`
+  return "Produk terdeteksi memiliki indikasi cacat visual. Warna, bentuk, atau kondisi permukaan tidak terlihat normal."
 }
 
 
@@ -104,70 +100,37 @@ export default function ResultPage() {
     )
   }
 
+  const isNotSellable = result.label_key === "tidak_layak_jual"
+
   return (
-    <div className="space-y-5 px-1">
+    <div className="space-y-5 px-1 pb-6">
       <div className="space-y-1">
         <h1 className="text-2xl font-bold tracking-tight">Hasil Deteksi</h1>
-        <p className="text-sm text-muted-foreground">Ringkasan hasil inferensi dari model aktif backend.</p>
+        <p className="text-sm text-muted-foreground">Hasil analisis kualitas produk.</p>
       </div>
 
-      <Card className="rounded-xl border border-border py-0 shadow-none">
-        <CardHeader>
-          <CardTitle className="flex items-center justify-between gap-3">
-            <span>{result.label}</span>
-            <Badge>{result.label_key}</Badge>
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4 p-6 pt-0 text-sm">
-          <div className="relative flex h-56 w-full items-center justify-center overflow-hidden rounded-xl bg-muted">
-            <img
-              src={result.image_url}
-              alt={result.label}
-              className="absolute inset-0 h-full w-full object-cover"
-              onError={() => setIsImageBroken(true)}
-            />
-            {isImageBroken ? <ImageIcon className="h-10 w-10 text-muted-foreground" /> : null}
+      <Card className="overflow-hidden rounded-xl border border-border shadow-none">
+        <div className="relative flex h-64 w-full items-center justify-center bg-muted">
+          <img
+            src={result.image_url}
+            alt={result.label}
+            className="absolute inset-0 h-full w-full object-cover"
+            onError={() => setIsImageBroken(true)}
+          />
+          {isImageBroken ? <ImageIcon className="h-12 w-12 text-muted-foreground" /> : null}
+        </div>
+
+        <CardContent className="space-y-4 p-5">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-2xl font-bold tracking-tight">{result.label}</h2>
+            <Badge variant={getLabelVariant(result.label_key)} className="h-7 px-3 text-sm">
+              {result.confidence_score}%
+            </Badge>
           </div>
 
-          <div>
-            <p className="text-4xl font-bold tracking-tight">{result.confidence_score}%</p>
-            <p className="text-sm text-muted-foreground">Confidence for predicted label</p>
-            <p className="mt-1 text-xs text-muted-foreground">{getConfidenceDescription(result)}</p>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <Card className="rounded-xl border border-border py-0 shadow-none">
-              <CardContent className="space-y-1 p-4">
-                <p className="text-xs text-muted-foreground">Raw Score</p>
-                <p className="text-sm font-medium">{formatMetadataValue(result.raw_score)}</p>
-              </CardContent>
-            </Card>
-            <Card className="rounded-xl border border-border py-0 shadow-none">
-              <CardContent className="space-y-1 p-4">
-                <p className="text-xs text-muted-foreground">Threshold</p>
-                <p className="text-sm font-medium">{formatMetadataValue(result.threshold_used)}</p>
-                <p className="text-xs text-muted-foreground">{getThresholdDescription(result)}</p>
-              </CardContent>
-            </Card>
-          </div>
-
-          <Card className="rounded-xl border border-border py-0 shadow-none">
-            <CardContent className="space-y-2 p-4">
-              <p className="text-xs text-muted-foreground">Model Version</p>
-              <p className="break-words text-sm font-medium">{result.model_version}</p>
-              <p className="text-xs text-muted-foreground">This result is generated by the currently active backend baseline model.</p>
-            </CardContent>
-          </Card>
-
-          <div className="space-y-2">
-            <p className="font-medium">Explanation</p>
-            <p className="text-muted-foreground">{result.explanation}</p>
-          </div>
-
-          <div className="space-y-2">
-            <p className="font-medium">Image URL</p>
-            <p className="break-all text-muted-foreground">{result.image_url}</p>
-          </div>
+          <p className={cn("text-sm", isNotSellable ? "text-destructive" : "text-muted-foreground")}>
+            {getExplanationText(result)}
+          </p>
 
           <Button className="w-full" onClick={() => navigate("/app/history")}>Lihat Riwayat</Button>
         </CardContent>
