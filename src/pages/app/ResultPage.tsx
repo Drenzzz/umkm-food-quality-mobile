@@ -13,6 +13,20 @@ function formatMetadataValue(value: number): string {
 }
 
 
+function getConfidenceDescription(result: HistoryDetailResponse): string {
+  return `This score shows confidence for the predicted label '${result.label_key}', not a general product quality percentage.`
+}
+
+
+function getThresholdDescription(result: HistoryDetailResponse): string {
+  if (result.label_key === "tidak_layak_jual") {
+    return `The result becomes '${result.label_key}' when raw score is equal to or above the active threshold.`
+  }
+
+  return `The result stays '${result.label_key}' when raw score is below the active threshold.`
+}
+
+
 export default function ResultPage() {
   const navigate = useNavigate()
   const { detectionId } = useParams()
@@ -104,7 +118,8 @@ export default function ResultPage() {
         <CardContent className="space-y-4 p-6 pt-0 text-sm">
           <div>
             <p className="text-4xl font-bold tracking-tight">{result.confidence_score}%</p>
-            <p className="text-sm text-muted-foreground">Confidence score</p>
+            <p className="text-sm text-muted-foreground">Confidence for predicted label</p>
+            <p className="mt-1 text-xs text-muted-foreground">{getConfidenceDescription(result)}</p>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
@@ -118,6 +133,7 @@ export default function ResultPage() {
               <CardContent className="space-y-1 p-4">
                 <p className="text-xs text-muted-foreground">Threshold</p>
                 <p className="text-sm font-medium">{formatMetadataValue(result.threshold_used)}</p>
+                <p className="text-xs text-muted-foreground">{getThresholdDescription(result)}</p>
               </CardContent>
             </Card>
           </div>

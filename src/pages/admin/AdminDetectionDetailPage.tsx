@@ -46,6 +46,20 @@ function formatNumericValue(value: number): string {
 }
 
 
+function getConfidenceDescription(detail: AdminDetectionDetailResponse): string {
+  return `This score is confidence for '${detail.label_key}', not a standalone product quality percentage.`
+}
+
+
+function getThresholdDescription(detail: AdminDetectionDetailResponse): string {
+  if (detail.label_key === "tidak_layak_jual") {
+    return `Prediction changes to '${detail.label_key}' when raw score reaches or exceeds the active threshold.`
+  }
+
+  return `Prediction stays '${detail.label_key}' when raw score remains below the active threshold.`
+}
+
+
 export default function AdminDetectionDetailPage() {
   const navigate = useNavigate()
   const { detectionId } = useParams()
@@ -141,7 +155,8 @@ export default function AdminDetectionDetailPage() {
 
           <div>
             <p className="text-4xl font-bold tracking-tight">{detail.confidence_score}%</p>
-            <p className="text-sm text-muted-foreground">Detection confidence</p>
+            <p className="text-sm text-muted-foreground">Confidence for predicted label</p>
+            <p className="mt-1 text-xs text-muted-foreground">{getConfidenceDescription(detail)}</p>
           </div>
         </CardContent>
       </Card>
@@ -150,13 +165,16 @@ export default function AdminDetectionDetailPage() {
         <CardHeader className="px-4 pt-4">
           <CardTitle>Detection Metadata</CardTitle>
         </CardHeader>
-        <CardContent className="grid grid-cols-2 gap-4 p-4 pt-0">
+        <CardContent className="space-y-4 p-4 pt-0">
+          <div className="grid grid-cols-2 gap-4">
           <DetailRow label="Detection ID" value={`#${detail.id}`} />
           <DetailRow label="User ID" value={`#${detail.user_id}`} />
           <DetailRow label="Raw Score" value={formatNumericValue(detail.raw_score)} />
           <DetailRow label="Threshold" value={formatNumericValue(detail.threshold_used)} />
           <DetailRow label="Model Version" value={detail.model_version} />
           <DetailRow label="Label Key" value={detail.label_key} />
+          </div>
+          <p className="text-xs text-muted-foreground">{getThresholdDescription(detail)}</p>
         </CardContent>
       </Card>
 
