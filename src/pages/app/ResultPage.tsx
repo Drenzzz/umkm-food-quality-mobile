@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react"
 import { useNavigate, useParams } from "react-router-dom"
+import { Image as ImageIcon } from "lucide-react"
 
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
@@ -34,6 +35,7 @@ export default function ResultPage() {
   const [result, setResult] = useState<HistoryDetailResponse | null>(null)
   const [errorMessage, setErrorMessage] = useState("")
   const [isLoading, setIsLoading] = useState(true)
+  const [isImageBroken, setIsImageBroken] = useState(false)
 
   useEffect(() => {
     let isMounted = true
@@ -63,6 +65,7 @@ export default function ResultPage() {
         if (isMounted) {
           setResult(detail)
           setErrorMessage("")
+          setIsImageBroken(false)
         }
       } catch (error) {
         if (isMounted) {
@@ -116,6 +119,16 @@ export default function ResultPage() {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4 p-6 pt-0 text-sm">
+          <div className="relative flex h-56 w-full items-center justify-center overflow-hidden rounded-xl bg-muted">
+            <img
+              src={result.image_url}
+              alt={result.label}
+              className="absolute inset-0 h-full w-full object-cover"
+              onError={() => setIsImageBroken(true)}
+            />
+            {isImageBroken ? <ImageIcon className="h-10 w-10 text-muted-foreground" /> : null}
+          </div>
+
           <div>
             <p className="text-4xl font-bold tracking-tight">{result.confidence_score}%</p>
             <p className="text-sm text-muted-foreground">Confidence for predicted label</p>
