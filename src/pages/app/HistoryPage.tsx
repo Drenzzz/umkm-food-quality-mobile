@@ -1,29 +1,32 @@
 import { useCallback, useEffect, useMemo, useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { Image as ImageIcon } from "lucide-react"
+import { ArrowRight, Image as ImageIcon, ScanSearch } from "lucide-react"
+import { motion, type Variants } from "motion/react"
 
-import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { EmptyState } from "@/components/empty-state"
 import { ErrorBanner } from "@/components/error-banner"
+import { ConfidenceRing } from "@/components/motion/ConfidenceRing"
 import { fetchHistoryList, type HistoryListItem } from "@/lib/api"
 import { useAuth } from "@/lib/auth-context"
+import { cn } from "@/lib/utils"
 
 
 type FilterValue = "all" | "layak_jual" | "tidak_layak_jual"
 
+const fadeUp: Variants = {
+  hidden: { opacity: 0, y: 14 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.35, ease: [0.22, 1, 0.36, 1] as const } },
+}
+
 
 function formatDate(isoString: string): string {
-  const date = new Date(isoString)
-  const day = date.getDate()
-  const monthNames = [
-    "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
-    "Jul", "Agu", "Sep", "Okt", "Nov", "Des",
-  ]
-  const month = monthNames[date.getMonth()]
-  const year = date.getFullYear()
-  return `${day} ${month} ${year}`
+  return new Date(isoString).toLocaleDateString("id-ID", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  })
 }
 
 
@@ -34,47 +37,51 @@ function getLabelDisplay(labelKey: string): string {
 }
 
 
-function getBadgeVariant(labelKey: string): "default" | "destructive" {
-  return labelKey === "layak_jual" ? "default" : "destructive"
-}
-
-
 function HistoryItemCard({ item }: { item: HistoryListItem }) {
   const navigate = useNavigate()
+  const isSellable = item.label_key === "layak_jual"
 
   return (
-    <Card
-      className="cursor-pointer rounded-xl border border-border bg-card py-0 shadow-none transition-colors hover:bg-muted/50"
-      onClick={() => navigate(`/app/result/${item.id}`)}
-    >
-      <CardContent className="flex min-h-24 items-center gap-4 p-4">
-        <div className="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded bg-muted">
-          <img
-            src={item.image_url}
-            alt={getLabelDisplay(item.label_key)}
-            className="absolute inset-0 h-full w-full object-cover"
-          />
-          <ImageIcon className="h-6 w-6 text-muted-foreground" />
-        </div>
-
-        <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <div className="flex items-center justify-between gap-2">
-            <Badge variant={getBadgeVariant(item.label_key)} className="h-6 border-border px-3">
-              {getLabelDisplay(item.label_key)}
-            </Badge>
-            <span className="shrink-0 text-xs text-muted-foreground">
-              {formatDate(item.created_at)}
-            </span>
+    <motion.div variants={fadeUp}>
+      <Card
+        className="relative cursor-pointer overflow-hidden rounded-[1.75rem] border-2 border-ink bg-white py-0 shadow-brutal-sm transition-transform active:translate-x-[2px] active:translate-y-[2px]"
+        onClick={() => navigate(`/app/result/${item.id}`)}
+      >
+        <div className={cn("absolute inset-x-0 top-0 h-1.5", isSellable ? "bg-sage" : "bg-terracotta")} />
+        <CardContent className="grid grid-cols-[76px_1fr_auto] items-center gap-4 p-4 pt-5">
+          <div className="relative h-16 w-16 overflow-hidden rounded-2xl border-2 border-ink bg-cream">
+            <img
+              src={item.image_url}
+              alt={getLabelDisplay(item.label_key)}
+              className="absolute inset-0 h-full w-full object-cover"
+            />
+            <ImageIcon className="absolute left-1/2 top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 text-ink/25" />
           </div>
 
-          <div className="flex items-baseline gap-1">
-            <span className="text-2xl font-bold">{item.confidence_score}%</span>
+          <div className="min-w-0">
+            <p className="truncate text-lg font-semibold leading-tight text-ink">{getLabelDisplay(item.label_key)}</p>
+            <p className="mt-1 text-sm text-muted-foreground">{formatDate(item.created_at)}</p>
+            <div className="mt-2 h-2 overflow-hidden rounded-full border border-ink/20 bg-cream">
+              <div
+                className={cn("h-full rounded-full", isSellable ? "bg-sage" : "bg-terracotta")}
+                style={{ width: `${Math.max(0, Math.min(100, item.confidence_score))}%` }}
+              />
+            </div>
           </div>
 
-          <p className="text-xs text-muted-foreground">Akurasi Deteksi</p>
-        </div>
-      </CardContent>
-    </Card>
+          <div className="flex flex-col items-end gap-2">
+            <ConfidenceRing
+              value={item.confidence_score}
+              size={48}
+              strokeWidth={4}
+              valueClassName="text-[10px]"
+              decimals={0}
+            />
+            <ArrowRight className="h-4 w-4 text-ink/45" />
+          </div>
+        </CardContent>
+      </Card>
+    </motion.div>
   )
 }
 
@@ -114,26 +121,54 @@ export default function HistoryPage() {
     return items.filter((item) => item.label_key === filter)
   }, [items, filter])
 
+  const sellableCount = items.filter((item) => item.label_key === "layak_jual").length
+  const rejectedCount = items.filter((item) => item.label_key === "tidak_layak_jual").length
+
   if (isLoading) {
     return (
-      <div className="space-y-4 px-1">
-        <h1 className="text-2xl font-bold tracking-tight">Riwayat Deteksi</h1>
-        <p className="text-sm text-muted-foreground">Memuat riwayat...</p>
+      <div className="space-y-5 pb-32">
+        <div className="h-20 animate-pulse rounded-[2rem] border-2 border-ink bg-white shadow-brutal-sm" />
+        <div className="h-36 animate-pulse rounded-[2rem] border-2 border-ink bg-white shadow-brutal-sm" />
+        <div className="h-28 animate-pulse rounded-[2rem] border-2 border-ink bg-white shadow-brutal-sm" />
       </div>
     )
   }
 
   return (
-    <div className="space-y-5 px-1 pb-6">
-      <h1 className="text-2xl font-bold tracking-tight">Riwayat Deteksi</h1>
+    <motion.div initial="hidden" animate="show" className="space-y-5 pb-32">
+      <motion.section variants={fadeUp} className="space-y-2">
+        <div className="flex items-center gap-2">
+          <span className="h-1 w-8 bg-terracotta" />
+          <span className="text-xs font-semibold uppercase tracking-widest text-terracotta">Arsip Kualitas</span>
+        </div>
+        <h1 className="font-serif text-5xl leading-none text-ink">Riwayat</h1>
+        <p className="text-sm text-muted-foreground">Semua hasil deteksi produk tersimpan rapi di sini.</p>
+      </motion.section>
 
-      <Tabs value={filter} onValueChange={(value) => setFilter(value as FilterValue)}>
-        <TabsList variant="line" className="grid h-auto w-full grid-cols-3 gap-2 p-0">
-          <TabsTrigger className="h-9 rounded-full border border-border px-3 data-active:border-primary data-active:bg-primary data-active:text-primary-foreground" value="all">Semua</TabsTrigger>
-          <TabsTrigger className="h-9 rounded-full border border-border px-3 data-active:border-primary data-active:bg-primary data-active:text-primary-foreground" value="layak_jual">Layak Jual</TabsTrigger>
-          <TabsTrigger className="h-9 rounded-full border border-border px-3 data-active:border-primary data-active:bg-primary data-active:text-primary-foreground" value="tidak_layak_jual">Tidak Layak Jual</TabsTrigger>
-        </TabsList>
-      </Tabs>
+      <motion.section variants={fadeUp} className="grid grid-cols-3 gap-2">
+        <div className="rounded-2xl border-2 border-ink bg-white p-3 shadow-brutal-xs">
+          <p className="font-mono text-2xl font-bold text-ink">{items.length}</p>
+          <p className="text-[10px] uppercase tracking-widest text-ink/45">Total</p>
+        </div>
+        <div className="rounded-2xl border-2 border-ink bg-sage/10 p-3 shadow-brutal-xs">
+          <p className="font-mono text-2xl font-bold text-sage">{sellableCount}</p>
+          <p className="text-[10px] uppercase tracking-widest text-ink/45">Layak</p>
+        </div>
+        <div className="rounded-2xl border-2 border-ink bg-terracotta/10 p-3 shadow-brutal-xs">
+          <p className="font-mono text-2xl font-bold text-terracotta">{rejectedCount}</p>
+          <p className="text-[10px] uppercase tracking-widest text-ink/45">Tidak Layak Jual</p>
+        </div>
+      </motion.section>
+
+      <motion.section variants={fadeUp}>
+        <Tabs value={filter} onValueChange={(value) => setFilter(value as FilterValue)}>
+          <TabsList className="grid h-auto w-full grid-cols-3 gap-2 rounded-none bg-transparent p-0">
+            <TabsTrigger className="h-10 rounded-2xl !border-2 !border-ink bg-white px-3 text-xs font-semibold text-ink/55 shadow-brutal-xs data-active:!bg-ink data-active:!text-cream data-active:shadow-none" value="all">Semua</TabsTrigger>
+            <TabsTrigger className="h-10 rounded-2xl !border-2 !border-ink bg-white px-3 text-xs font-semibold text-ink/55 shadow-brutal-xs data-active:!bg-sage data-active:!text-cream data-active:shadow-none" value="layak_jual">Layak</TabsTrigger>
+            <TabsTrigger className="h-10 rounded-2xl !border-2 !border-ink bg-white px-2 text-[10px] font-semibold leading-tight text-ink/55 shadow-brutal-xs data-active:!bg-terracotta data-active:!text-cream data-active:shadow-none" value="tidak_layak_jual">Tidak Layak Jual</TabsTrigger>
+          </TabsList>
+        </Tabs>
+      </motion.section>
 
       {errorMessage ? (
         <ErrorBanner
@@ -144,36 +179,20 @@ export default function HistoryPage() {
           }}
         />
       ) : filteredItems.length === 0 ? (
-        <div className="flex min-h-64 flex-col items-center justify-center gap-3 text-center">
-          <div className="flex h-14 w-14 items-center justify-center rounded-xl border bg-muted/40">
-            <ImageIcon className="h-6 w-6 text-muted-foreground" />
-          </div>
-          <div className="space-y-1">
-            <p className="font-medium">Belum ada riwayat</p>
-            <p className="text-sm text-muted-foreground">
-              {filter === "all"
-                ? "Mulai deteksi pertama untuk melihat riwayat di sini"
-                : "Tidak ada deteksi dengan filter ini"}
-            </p>
-          </div>
-          {filter === "all" && (
-            <Button
-              type="button"
-              variant="link"
-              className="h-auto p-0"
-              onClick={() => navigate("/app/detect")}
-            >
-              Mulai Deteksi
-            </Button>
-          )}
-        </div>
+        <EmptyState
+          title={filter === "all" ? "Belum ada riwayat" : "Filter masih kosong"}
+          description={filter === "all" ? "Mulai deteksi pertama untuk mengisi arsip kualitas." : "Coba pilih filter lain atau buat deteksi baru."}
+          actionLabel={filter === "all" ? "Mulai Deteksi" : undefined}
+          onAction={filter === "all" ? () => navigate("/app/detect") : undefined}
+          icon={<ScanSearch className="h-6 w-6 text-ink/45" />}
+        />
       ) : (
-        <div className="space-y-4 pb-8">
+        <motion.div variants={fadeUp} className="space-y-4">
           {filteredItems.map((item) => (
             <HistoryItemCard key={item.id} item={item} />
           ))}
-        </div>
+        </motion.div>
       )}
-    </div>
+    </motion.div>
   )
 }
