@@ -10,6 +10,8 @@ type ConfidenceRingProps = {
   strokeWidth?: number
   variant?: "sage" | "terracotta" | "auto"
   className?: string
+  valueClassName?: string
+  decimals?: number
   animate?: boolean
 }
 
@@ -19,6 +21,8 @@ export function ConfidenceRing({
   strokeWidth = 10,
   variant = "auto",
   className,
+  valueClassName,
+  decimals = 1,
   animate: shouldAnimate = true,
 }: ConfidenceRingProps) {
   const radius = (size - strokeWidth * 2) / 2
@@ -75,9 +79,11 @@ export function ConfidenceRing({
       <div className="absolute inset-0 flex flex-col items-center justify-center">
         <CountUpNumber
           value={value}
+          decimals={decimals}
           className={cn(
             "font-mono text-3xl font-bold leading-none",
-            resolvedVariant === "sage" ? "text-sage" : "text-terracotta"
+            resolvedVariant === "sage" ? "text-sage" : "text-terracotta",
+            valueClassName
           )}
           suffix="%"
         />
