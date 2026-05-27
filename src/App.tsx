@@ -12,6 +12,7 @@ import DetectPage from "./pages/app/DetectPage"
 import HistoryPage from "./pages/app/HistoryPage"
 import HistoryDetailPage from "./pages/app/HistoryDetailPage"
 import ResultPage from "./pages/app/ResultPage"
+import GuidePage from "./pages/app/GuidePage"
 import ProfilePage from "./pages/app/ProfilePage"
 import AdminDashboard from "./pages/admin/AdminDashboard"
 import AdminDetectionsPage from "./pages/admin/AdminDetectionsPage"
@@ -41,6 +42,7 @@ function AppRoutes() {
             <Route path="history" element={<HistoryPage />} />
             <Route path="history/:detectionId" element={<HistoryDetailPage />} />
             <Route path="result/:detectionId" element={<ResultPage />} />
+            <Route path="guide" element={<GuidePage />} />
             <Route path="profile" element={<ProfilePage />} />
           </Route>
         </Route>
