@@ -1,7 +1,10 @@
 import { useCallback, useEffect, useState } from "react"
+import { Bar, BarChart, Cell, ResponsiveContainer, XAxis, YAxis } from "recharts"
+import { Activity, Boxes, ShieldAlert } from "lucide-react"
+import { motion, type Variants } from "motion/react"
 
 import { Badge } from "@/components/ui/badge"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import {
   fetchAdminDashboard,
   fetchAdminModels,
@@ -13,12 +16,50 @@ import { useAuth } from "@/lib/auth-context"
 import { ErrorBanner } from "@/components/error-banner"
 
 
-function SummaryCard({ label, value }: { label: string; value: string | number }) {
+const fadeUp: Variants = {
+  hidden: { opacity: 0, y: 14 },
+  show: (i: number) => ({
+    opacity: 1,
+    y: 0,
+    transition: { delay: i * 0.06, duration: 0.34, ease: [0.22, 1, 0.36, 1] as const },
+  }),
+}
+
+
+function MarqueeText({ text, className }: { text: string; className?: string }) {
+  const shouldScroll = text.length > 14
+
+  if (!shouldScroll) return <span className={className}>{text}</span>
+
   return (
-    <Card className="rounded-xl border border-border py-0 shadow-none">
-      <CardContent className="space-y-2 p-4">
-        <p className="text-sm text-muted-foreground">{label}</p>
-        <p className="text-3xl font-bold tracking-tight">{value}</p>
+    <span className="block overflow-hidden whitespace-nowrap" title={text}>
+      <motion.span
+        className={className}
+        animate={{ x: ["0%", "-50%"] }}
+        transition={{ duration: Math.max(7, text.length * 0.18), repeat: Infinity, ease: "linear", repeatDelay: 1 }}
+      >
+        {text}
+        <span className="px-6">{text}</span>
+      </motion.span>
+    </span>
+  )
+}
+
+
+function SummaryCard({ label, value, tone = "ink", marquee = false }: { label: string; value: string | number; tone?: "ink" | "sage" | "terracotta"; marquee?: boolean }) {
+  const text = tone === "sage" ? "text-sage" : tone === "terracotta" ? "text-terracotta" : "text-ink"
+  const valueText = String(value)
+  const valueClassName = `block font-mono font-bold leading-none ${text} ${marquee ? "text-2xl" : "text-3xl"}`
+
+  return (
+    <Card className="rounded-[1.5rem] border-2 border-ink bg-white py-0 shadow-brutal-xs">
+      <CardContent className="min-w-0 p-4">
+        {marquee ? (
+          <MarqueeText text={valueText} className={valueClassName} />
+        ) : (
+          <p className={valueClassName}>{valueText}</p>
+        )}
+        <p className="mt-2 truncate text-[10px] font-semibold uppercase tracking-widest text-ink/45">{label}</p>
       </CardContent>
     </Card>
   )
@@ -33,9 +74,9 @@ function getQualityBadgeVariant(model: AdminModelItemResponse): "default" | "des
 
 
 function getQualityLabel(model: AdminModelItemResponse): string {
-  if (model.passed_quality_gate === true) return "Quality Gate Passed"
-  if (model.passed_quality_gate === false) return "Quality Gate Failed"
-  return "Quality Unknown"
+  if (model.passed_quality_gate === true) return "Gate Passed"
+  if (model.passed_quality_gate === false) return "Gate Failed"
+  return "Unknown"
 }
 
 
@@ -43,65 +84,51 @@ function ModelHealthCard({ registry }: { registry: AdminModelRegistryResponse })
   const activeModel = registry.models.find((model) => model.is_active) ?? null
 
   return (
-    <Card className="rounded-xl border border-border py-0 shadow-none">
-      <CardHeader className="px-4 pt-4">
-        <CardTitle>Model Health</CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-4 p-4 pt-0">
+    <Card className="relative overflow-hidden rounded-[2rem] border-2 border-ink bg-white py-0 shadow-brutal-sm">
+      <div className="absolute inset-x-0 top-0 h-2 bg-sage" />
+      <CardContent className="space-y-5 p-5 pt-7">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-widest text-ink/45">Model Health</p>
+            <h2 className="font-serif text-3xl text-ink">Registry</h2>
+          </div>
+          <Activity className="h-6 w-6 text-sage" />
+        </div>
+
         {activeModel ? (
-          <div className="space-y-3 rounded-xl border border-border p-4">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <p className="font-medium">{activeModel.experiment_id}</p>
+          <div className="rounded-2xl border-2 border-ink bg-cream p-4">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <MarqueeText text={activeModel.experiment_id} className="inline-block font-semibold text-ink" />
                 <p className="text-sm text-muted-foreground">{activeModel.model_family}</p>
               </div>
-              <Badge variant={getQualityBadgeVariant(activeModel)}>{getQualityLabel(activeModel)}</Badge>
+              <Badge variant={getQualityBadgeVariant(activeModel)} className="h-7 border border-ink/30 px-3">
+                {getQualityLabel(activeModel)}
+              </Badge>
             </div>
-
-            <div className="grid grid-cols-2 gap-3 text-sm">
+            <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
               <div>
-                <p className="text-muted-foreground">Threshold</p>
-                <p className="font-medium">{activeModel.threshold}</p>
+                <p className="text-ink/45">Threshold</p>
+                <p className="font-mono font-semibold text-ink">{activeModel.threshold}</p>
               </div>
               <div>
-                <p className="text-muted-foreground">Sample Count</p>
-                <p className="font-medium">{activeModel.quality_sample_count ?? "N/A"}</p>
+                <p className="text-ink/45">Sample</p>
+                <p className="font-mono font-semibold text-ink">{activeModel.quality_sample_count ?? "N/A"}</p>
               </div>
             </div>
-
-            {activeModel.collapse_flags.length > 0 ? (
-              <div className="space-y-2">
-                <p className="text-sm text-muted-foreground">Warnings</p>
-                <div className="flex flex-wrap gap-2">
-                  {activeModel.collapse_flags.map((flag) => (
-                    <Badge key={flag} variant="destructive">{flag}</Badge>
-                  ))}
-                </div>
-              </div>
-            ) : (
-              <p className="text-sm text-muted-foreground">Active model passed the current quality checks.</p>
-            )}
           </div>
         ) : null}
 
         <div className="space-y-3">
-          <p className="text-sm font-medium">Available Models</p>
-          <div className="space-y-3">
-            {registry.models.map((model) => (
-              <div key={model.experiment_id} className="rounded-xl border border-border p-4 text-sm">
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <p className="font-medium">{model.experiment_id}</p>
-                    <p className="text-muted-foreground">Threshold {model.threshold}</p>
-                  </div>
-                  <div className="flex flex-col items-end gap-2">
-                    {model.is_active ? <Badge>Active</Badge> : null}
-                    <Badge variant={getQualityBadgeVariant(model)}>{getQualityLabel(model)}</Badge>
-                  </div>
-                </div>
+          {registry.models.map((model) => (
+            <div key={model.experiment_id} className="flex items-center justify-between gap-3 rounded-2xl border border-ink/15 bg-white px-3 py-2.5 text-sm">
+              <div className="min-w-0">
+                <MarqueeText text={model.experiment_id} className="inline-block font-semibold text-ink" />
+                <p className="text-muted-foreground">Threshold {model.threshold}</p>
               </div>
-            ))}
-          </div>
+              {model.is_active ? <span className="rounded-full bg-sage px-2 py-1 text-xs font-semibold text-cream">Active</span> : null}
+            </div>
+          ))}
         </div>
       </CardContent>
     </Card>
@@ -139,28 +166,35 @@ export default function AdminDashboard() {
   }, [token])
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      void loadDashboard()
-    }, 0)
-
-    return () => window.clearTimeout(timer)
+    void loadDashboard()
   }, [loadDashboard])
 
   if (isLoading) {
     return (
       <div className="space-y-4">
-        <h2 className="text-2xl font-bold tracking-tight">Dashboard</h2>
-        <p className="text-sm text-muted-foreground">Loading admin dashboard...</p>
+        <div className="h-24 animate-pulse rounded-[2rem] border-2 border-ink bg-white shadow-brutal-sm" />
+        <div className="h-48 animate-pulse rounded-[2rem] border-2 border-ink bg-white shadow-brutal-sm" />
       </div>
     )
   }
 
+  const chartData = summary
+    ? [
+        { name: "Layak", value: summary.total_layak_jual, color: "var(--color-sage)" },
+        { name: "Tidak Layak", value: summary.total_tidak_layak_jual, color: "var(--color-terracotta)" },
+      ]
+    : []
+
   return (
-    <div className="space-y-5">
-      <div className="space-y-1">
-        <h2 className="text-2xl font-bold tracking-tight">Dashboard</h2>
-        <p className="text-sm text-muted-foreground">Detection summary across all users.</p>
-      </div>
+    <motion.div initial="hidden" animate="show" className="space-y-5 pb-10">
+      <motion.section custom={0} variants={fadeUp} className="space-y-2">
+        <div className="flex items-center gap-2">
+          <span className="h-1 w-8 bg-terracotta" />
+          <span className="text-xs font-semibold uppercase tracking-widest text-terracotta">Admin Control</span>
+        </div>
+        <h1 className="font-serif text-5xl leading-none text-ink">Dashboard</h1>
+        <p className="text-sm text-muted-foreground">Ringkasan deteksi dan kesehatan model aktif.</p>
+      </motion.section>
 
       {errorMessage ? (
         <ErrorBanner
@@ -172,27 +206,51 @@ export default function AdminDashboard() {
         />
       ) : summary ? (
         <>
-          <div className="grid grid-cols-2 gap-3">
-            <SummaryCard label="Total Detections" value={summary.total_detections} />
-            <SummaryCard label="Sellable" value={summary.total_layak_jual} />
-            <SummaryCard label="Not Sellable" value={summary.total_tidak_layak_jual} />
-            <SummaryCard label="Model Version" value={summary.active_model_version} />
-          </div>
+          <motion.section custom={1} variants={fadeUp} className="grid grid-cols-2 gap-3">
+            <SummaryCard label="Total" value={summary.total_detections} />
+            <SummaryCard label="Layak" value={summary.total_layak_jual} tone="sage" />
+            <SummaryCard label="Tidak Layak Jual" value={summary.total_tidak_layak_jual} tone="terracotta" />
+            <SummaryCard label="Model" value={summary.active_model_version} marquee />
+          </motion.section>
 
-          <Card className="rounded-xl border border-border py-0 shadow-none">
-            <CardHeader className="px-4 pt-4">
-              <CardTitle>Model Status</CardTitle>
-            </CardHeader>
-            <CardContent className="p-4 pt-0 text-sm text-muted-foreground">
-              {modelRegistry?.active_model_id
-                ? `Active model ${modelRegistry.active_model_id} is configured for backend inference.`
-                : "Active model metadata is not available."}
-            </CardContent>
-          </Card>
+          <motion.section custom={2} variants={fadeUp}>
+            <Card className="relative overflow-hidden rounded-[2rem] border-2 border-ink bg-white py-0 shadow-brutal-sm">
+              <div className="absolute inset-x-0 top-0 h-2 bg-terracotta" />
+              <CardContent className="p-5 pt-7">
+                <div className="mb-4 flex items-center justify-between">
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-widest text-ink/45">Distribusi</p>
+                    <h2 className="font-serif text-3xl text-ink">Hasil Produk</h2>
+                  </div>
+                  <Boxes className="h-6 w-6 text-terracotta" />
+                </div>
+                 <div className="h-40">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={chartData} margin={{ left: -24, right: 4, top: 8, bottom: 0 }} barSize={68}>
+                      <XAxis dataKey="name" tickLine={false} axisLine={false} tick={{ fontSize: 12 }} />
+                      <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={{ fontSize: 12 }} />
+                      <Bar dataKey="value" radius={[10, 10, 0, 0]}>
+                        {chartData.map((entry) => <Cell key={entry.name} fill={entry.color} />)}
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </CardContent>
+            </Card>
+          </motion.section>
 
-          {modelRegistry ? <ModelHealthCard registry={modelRegistry} /> : null}
+          <motion.section custom={3} variants={fadeUp}>
+            {modelRegistry ? <ModelHealthCard registry={modelRegistry} /> : (
+              <Card className="rounded-[2rem] border-2 border-ink bg-white py-0 shadow-brutal-sm">
+                <CardContent className="flex items-center gap-3 p-5">
+                  <ShieldAlert className="h-5 w-5 text-terracotta" />
+                  <p className="text-sm text-muted-foreground">Active model metadata is not available.</p>
+                </CardContent>
+              </Card>
+            )}
+          </motion.section>
         </>
       ) : null}
-    </div>
+    </motion.div>
   )
 }
