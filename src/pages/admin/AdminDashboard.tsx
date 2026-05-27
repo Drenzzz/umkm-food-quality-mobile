@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from "react"
 
 import { Badge } from "@/components/ui/badge"
-import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import {
   fetchAdminDashboard,
@@ -11,6 +10,7 @@ import {
   type AdminModelRegistryResponse,
 } from "@/lib/api"
 import { useAuth } from "@/lib/auth-context"
+import { ErrorBanner } from "@/components/error-banner"
 
 
 function SummaryCard({ label, value }: { label: string; value: string | number }) {
@@ -163,20 +163,13 @@ export default function AdminDashboard() {
       </div>
 
       {errorMessage ? (
-        <div className="space-y-3">
-          <p className="text-sm text-destructive">{errorMessage}</p>
-          <Button
-            type="button"
-            variant="link"
-            className="h-auto p-0"
-            onClick={() => {
-              setIsLoading(true)
-              void loadDashboard()
-            }}
-          >
-            Try again
-          </Button>
-        </div>
+        <ErrorBanner
+          message={errorMessage}
+          onRetry={() => {
+            setIsLoading(true)
+            void loadDashboard()
+          }}
+        />
       ) : summary ? (
         <>
           <div className="grid grid-cols-2 gap-3">

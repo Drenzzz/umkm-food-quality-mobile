@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom"
 import { Camera, Image as ImageIcon, ScanSearch } from "lucide-react"
 import { Camera as CapCamera, CameraResultType, CameraSource } from "@capacitor/camera"
 
+import { ErrorBanner } from "@/components/error-banner"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
@@ -126,7 +127,7 @@ export default function DetectPage() {
           className="bg-background"
         />
 
-        {errorMessage ? <p className="text-sm text-destructive">{errorMessage}</p> : null}
+        {errorMessage ? <ErrorBanner message={errorMessage} /> : null}
 
         <Card className="overflow-hidden border-2">
           <CardContent className="flex min-h-72 flex-col items-center justify-center gap-5 p-6 text-center">

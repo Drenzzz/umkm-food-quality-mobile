@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { ErrorBanner } from "@/components/error-banner"
 import { fetchHistoryList, type HistoryListItem } from "@/lib/api"
 import { useAuth } from "@/lib/auth-context"
 
@@ -135,20 +136,13 @@ export default function HistoryPage() {
       </Tabs>
 
       {errorMessage ? (
-        <div className="space-y-3">
-          <p className="text-sm text-destructive">{errorMessage}</p>
-          <Button
-            type="button"
-            variant="link"
-            className="h-auto p-0"
-            onClick={() => {
-              setIsLoading(true)
-              void loadHistory()
-            }}
-          >
-            Coba lagi
-          </Button>
-        </div>
+        <ErrorBanner
+          message={errorMessage}
+          onRetry={() => {
+            setIsLoading(true)
+            void loadHistory()
+          }}
+        />
       ) : filteredItems.length === 0 ? (
         <div className="flex min-h-64 flex-col items-center justify-center gap-3 text-center">
           <div className="flex h-14 w-14 items-center justify-center rounded-xl border bg-muted/40">
