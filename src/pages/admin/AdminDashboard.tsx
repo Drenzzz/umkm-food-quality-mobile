@@ -10,7 +10,7 @@ import {
   type AdminModelItemResponse,
   type AdminModelRegistryResponse,
 } from "@/lib/api"
-import { getStoredToken } from "@/lib/auth"
+import { useAuth } from "@/lib/auth-context"
 
 
 function SummaryCard({ label, value }: { label: string; value: string | number }) {
@@ -110,7 +110,7 @@ function ModelHealthCard({ registry }: { registry: AdminModelRegistryResponse })
 
 
 export default function AdminDashboard() {
-  const token = getStoredToken()
+  const { token } = useAuth()
   const [summary, setSummary] = useState<AdminDashboardResponse | null>(null)
   const [modelRegistry, setModelRegistry] = useState<AdminModelRegistryResponse | null>(null)
   const [errorMessage, setErrorMessage] = useState("")

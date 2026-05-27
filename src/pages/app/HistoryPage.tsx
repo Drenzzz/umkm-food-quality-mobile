@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { fetchHistoryList, type HistoryListItem } from "@/lib/api"
-import { getStoredToken } from "@/lib/auth"
+import { useAuth } from "@/lib/auth-context"
 
 
 type FilterValue = "all" | "layak_jual" | "tidak_layak_jual"
@@ -80,7 +80,7 @@ function HistoryItemCard({ item }: { item: HistoryListItem }) {
 
 export default function HistoryPage() {
   const navigate = useNavigate()
-  const token = getStoredToken()
+  const { token } = useAuth()
   const [items, setItems] = useState<HistoryListItem[]>([])
   const [filter, setFilter] = useState<FilterValue>("all")
   const [errorMessage, setErrorMessage] = useState("")

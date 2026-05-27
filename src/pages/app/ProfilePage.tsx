@@ -3,16 +3,15 @@ import { useNavigate } from "react-router-dom"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { clearAuthState, getStoredUser, isAdminUser } from "@/lib/auth"
+import { useAuth } from "@/lib/auth-context"
 
 
 export default function ProfilePage() {
   const navigate = useNavigate()
-  const user = getStoredUser()
-  const showAdminActions = isAdminUser(user)
+  const { user, isAdmin, signOut } = useAuth()
 
-  function handleLogout() {
-    clearAuthState()
+  async function handleLogout() {
+    await signOut()
     navigate("/login", { replace: true })
   }
 
@@ -31,18 +30,18 @@ export default function ProfilePage() {
         <CardContent className="space-y-3">
           <div className="flex items-center gap-2">
             <span className="text-sm font-medium text-muted-foreground">Role</span>
-            <Badge variant={showAdminActions ? "default" : "secondary"}>{user?.role ?? "unknown"}</Badge>
+            <Badge variant={isAdmin ? "default" : "secondary"}>{user?.role ?? "unknown"}</Badge>
           </div>
 
-          {showAdminActions ? (
-            <Button variant="outline" className="w-full" onClick={() => navigate("/admin/dashboard")}> 
+          {isAdmin ? (
+            <Button variant="outline" className="w-full" onClick={() => navigate("/admin/dashboard")}>
               Open Admin Dashboard
             </Button>
           ) : null}
         </CardContent>
       </Card>
 
-      <Button variant="destructive" className="w-full" onClick={handleLogout}>
+      <Button variant="destructive" className="w-full" onClick={() => void handleLogout()}>
         Logout
       </Button>
     </div>

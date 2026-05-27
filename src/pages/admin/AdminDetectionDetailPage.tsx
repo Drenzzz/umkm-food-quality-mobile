@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { fetchAdminDetectionDetail, type AdminDetectionDetailResponse } from "@/lib/api"
-import { getStoredToken } from "@/lib/auth"
+import { useAuth } from "@/lib/auth-context"
 
 
 function formatDate(isoString: string): string {
@@ -63,7 +63,7 @@ function getThresholdDescription(detail: AdminDetectionDetailResponse): string {
 export default function AdminDetectionDetailPage() {
   const navigate = useNavigate()
   const { detectionId } = useParams()
-  const token = getStoredToken()
+  const { token } = useAuth()
   const [detail, setDetail] = useState<AdminDetectionDetailResponse | null>(null)
   const [errorMessage, setErrorMessage] = useState("")
   const [isLoading, setIsLoading] = useState(true)

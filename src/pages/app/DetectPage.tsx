@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { fetchLatestHistory, detectProduct, type HistoryDetailResponse } from "@/lib/api"
-import { getStoredToken } from "@/lib/auth"
+import { useAuth } from "@/lib/auth-context"
 import { getLatestDetection, setLatestDetection } from "@/lib/detect"
 import { uploadImageToCloudinary, base64ToBlob, CloudinaryUploadError } from "@/lib/cloudinary"
 
@@ -17,7 +17,7 @@ type DetectStep = "idle" | "uploading" | "detecting"
 
 export default function DetectPage() {
   const navigate = useNavigate()
-  const token = getStoredToken()
+  const { token } = useAuth()
   const [imageUrl, setImageUrl] = useState("")
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
   const [errorMessage, setErrorMessage] = useState("")

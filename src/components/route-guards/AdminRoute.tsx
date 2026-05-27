@@ -1,11 +1,10 @@
 import { Navigate, Outlet } from "react-router-dom"
-
-import { getStoredUser, isAdminUser } from "@/lib/auth"
+import { useAuth } from "@/lib/auth-context"
 
 export default function AdminRoute() {
-  const user = getStoredUser()
+  const { isAdmin } = useAuth()
 
-  if (!isAdminUser(user)) {
+  if (!isAdmin) {
     return <Navigate to="/app/detect" replace />
   }
 

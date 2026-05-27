@@ -6,7 +6,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { fetchHistoryDetail, fetchLatestHistory, type HistoryDetailResponse } from "@/lib/api"
-import { getStoredToken } from "@/lib/auth"
+import { useAuth } from "@/lib/auth-context"
 import { cn } from "@/lib/utils"
 
 
@@ -27,7 +27,7 @@ function getExplanationText(result: HistoryDetailResponse): string {
 export default function ResultPage() {
   const navigate = useNavigate()
   const { detectionId } = useParams()
-  const token = getStoredToken()
+  const { token } = useAuth()
   const [result, setResult] = useState<HistoryDetailResponse | null>(null)
   const [errorMessage, setErrorMessage] = useState("")
   const [isLoading, setIsLoading] = useState(true)

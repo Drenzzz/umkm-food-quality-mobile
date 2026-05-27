@@ -6,13 +6,15 @@ import { Button } from "@/components/ui/button"
 import { Field, FieldLabel } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { fetchCurrentUser, loginUser } from "@/lib/api"
-import { setAuthReady, setStoredToken, setStoredUser } from "@/lib/auth"
+import { setStoredToken } from "@/lib/auth"
+import { useAuth } from "@/lib/auth-context"
 
 export function LoginForm({
   className,
   ...props
 }: React.ComponentProps<"form">) {
   const navigate = useNavigate()
+  const { signIn } = useAuth()
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [errorMessage, setErrorMessage] = useState("")
@@ -25,10 +27,9 @@ export function LoginForm({
 
     try {
       const loginResponse = await loginUser({ email, password })
-      setStoredToken(loginResponse.access_token)
+      await setStoredToken(loginResponse.access_token)
       const user = await fetchCurrentUser(loginResponse.access_token)
-      setStoredUser(user)
-      setAuthReady()
+      await signIn(loginResponse.access_token, user)
 
       if (user.role === "admin") {
         navigate("/admin/dashboard", { replace: true })
@@ -44,19 +45,16 @@ export function LoginForm({
 
   return (
     <form className={cn("flex flex-col gap-6", className)} onSubmit={handleSubmit} {...props}>
-      {/* Logo */}
       <div className="flex justify-center">
         <div className="w-16 h-16 bg-muted rounded-lg flex items-center justify-center">
           <span className="text-3xl font-bold text-foreground">F</span>
         </div>
       </div>
 
-      {/* Title */}
       <div className="text-center">
         <h1 className="text-2xl font-bold">Masuk ke Akun</h1>
       </div>
 
-      {/* Form Fields */}
       <div className="flex flex-col gap-4">
         <Field>
           <FieldLabel htmlFor="email">Email</FieldLabel>
@@ -88,19 +86,14 @@ export function LoginForm({
           <p className="text-sm text-destructive">{errorMessage}</p>
         ) : null}
 
-        {/* Submit Button */}
         <Button type="submit" className="w-full" size="lg" disabled={isSubmitting}>
           {isSubmitting ? "MASUK..." : "MASUK"}
         </Button>
       </div>
 
-      {/* Sign Up Link */}
       <p className="text-center text-sm text-muted-foreground">
         Belum punya akun?{" "}
-        <Link
-          to="/register"
-          className="underline underline-offset-4 font-medium hover:text-primary"
-        >
+        <Link to="/register" className="underline underline-offset-4 font-medium hover:text-primary">
           Daftar
         </Link>
       </p>

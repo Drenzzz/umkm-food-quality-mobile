@@ -1,12 +1,11 @@
 import { Outlet, Link } from "react-router-dom"
 import { CircleUserRound } from "lucide-react"
 
-import { getStoredUser, isAdminUser } from "@/lib/auth"
+import { useAuth } from "@/lib/auth-context"
 import AppBottomNav from "@/components/app-bottom-nav"
 
 export default function AppLayout() {
-  const user = getStoredUser()
-  const showAdminLink = isAdminUser(user)
+  const { isAdmin } = useAuth()
 
   return (
     <div className="min-h-screen bg-background pb-24">
@@ -17,7 +16,7 @@ export default function AppLayout() {
           </div>
 
           <div className="flex items-center gap-3">
-            {showAdminLink ? (
+            {isAdmin ? (
               <Link to="/admin/dashboard" className="text-xs font-medium text-muted-foreground hover:text-foreground">
                 Admin
               </Link>

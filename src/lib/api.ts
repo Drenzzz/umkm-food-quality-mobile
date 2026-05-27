@@ -5,6 +5,18 @@ import type { AuthUser } from "@/lib/auth"
 
 export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:8000"
 
+// Registered by AuthProvider on mount so the API layer can trigger sign-out
+// without importing React context (which would create a circular dependency).
+let _onUnauthorized: (() => void) | null = null
+
+export function registerUnauthorizedHandler(handler: () => void): void {
+  _onUnauthorized = handler
+}
+
+export function unregisterUnauthorizedHandler(): void {
+  _onUnauthorized = null
+}
+
 
 type LoginResponse = {
   access_token: string
@@ -269,6 +281,10 @@ function buildRequestUrl(path: string): string {
 async function request<T>(path: string, options: RequestOptions): Promise<T> {
   const url = buildRequestUrl(path)
 
+  if (shouldPreferFetchForLocalDev(url)) {
+    return fetchRequest<T>(url, options)
+  }
+
   if (Capacitor.isNativePlatform()) {
     try {
       const response = await CapacitorHttp.request({
@@ -280,6 +296,11 @@ async function request<T>(path: string, options: RequestOptions): Promise<T> {
         },
         data: options.data,
       })
+
+      if (response.status === 401) {
+        _onUnauthorized?.()
+        throw new HttpRequestError(401, extractNativeErrorMessage(response.status, response.data))
+      }
 
       if (response.status < 200 || response.status >= 300) {
         throw new HttpRequestError(response.status, extractNativeErrorMessage(response.status, response.data))
@@ -309,6 +330,20 @@ async function request<T>(path: string, options: RequestOptions): Promise<T> {
 }
 
 
+function shouldPreferFetchForLocalDev(url: string): boolean {
+  if (!Capacitor.isNativePlatform()) {
+    return false
+  }
+
+  try {
+    const parsed = new URL(url)
+    return parsed.hostname === "127.0.0.1" || parsed.hostname === "localhost"
+  } catch {
+    return false
+  }
+}
+
+
 async function fetchRequest<T>(url: string, options: RequestOptions): Promise<T> {
   const response = await fetch(url, {
     method: options.method,
@@ -318,6 +353,10 @@ async function fetchRequest<T>(url: string, options: RequestOptions): Promise<T>
     },
     body: options.data ? JSON.stringify(options.data) : undefined,
   })
+
+  if (response.status === 401) {
+    _onUnauthorized?.()
+  }
 
   if (!response.ok) {
     throw new HttpRequestError(response.status, await extractFetchErrorMessage(response))

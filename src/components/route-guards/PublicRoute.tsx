@@ -1,17 +1,14 @@
 import { Navigate, Outlet } from "react-router-dom"
-
-import { getStoredToken, getStoredUser, isAdminUser } from "@/lib/auth"
-
+import { useAuth } from "@/lib/auth-context"
 
 export default function PublicRoute() {
-  const token = getStoredToken()
-  const user = getStoredUser()
+  const { token, isAdmin } = useAuth()
 
-  if (!token || !user) {
+  if (!token) {
     return <Outlet />
   }
 
-  if (isAdminUser(user)) {
+  if (isAdmin) {
     return <Navigate to="/admin/dashboard" replace />
   }
 

@@ -1,6 +1,8 @@
-export const TOKEN_STORAGE_KEY = "auth_token"
-export const USER_STORAGE_KEY = "auth_user"
-export const AUTH_READY_STORAGE_KEY = "auth_ready"
+import { Preferences } from "@capacitor/preferences"
+
+export const TOKEN_KEY = "auth_token"
+export const USER_KEY = "auth_user"
+export const AUTH_READY_KEY = "auth_ready"
 
 export type AuthUser = {
   id: number
@@ -10,54 +12,55 @@ export type AuthUser = {
   created_at: string
 }
 
-export function getStoredToken(): string | null {
-  return window.localStorage.getItem(TOKEN_STORAGE_KEY)
+export async function getStoredToken(): Promise<string | null> {
+  const { value } = await Preferences.get({ key: TOKEN_KEY })
+  return value
 }
 
-export function setStoredToken(token: string): void {
-  window.localStorage.setItem(TOKEN_STORAGE_KEY, token)
+export async function setStoredToken(token: string): Promise<void> {
+  await Preferences.set({ key: TOKEN_KEY, value: token })
 }
 
-export function clearStoredToken(): void {
-  window.localStorage.removeItem(TOKEN_STORAGE_KEY)
+export async function clearStoredToken(): Promise<void> {
+  await Preferences.remove({ key: TOKEN_KEY })
 }
 
-export function getStoredUser(): AuthUser | null {
-  const raw = window.localStorage.getItem(USER_STORAGE_KEY)
-  if (!raw) {
-    return null
-  }
-
+export async function getStoredUser(): Promise<AuthUser | null> {
+  const { value } = await Preferences.get({ key: USER_KEY })
+  if (!value) return null
   try {
-    return JSON.parse(raw) as AuthUser
+    return JSON.parse(value) as AuthUser
   } catch {
-    window.localStorage.removeItem(USER_STORAGE_KEY)
+    await Preferences.remove({ key: USER_KEY })
     return null
   }
 }
 
-export function setStoredUser(user: AuthUser): void {
-  window.localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user))
+export async function setStoredUser(user: AuthUser): Promise<void> {
+  await Preferences.set({ key: USER_KEY, value: JSON.stringify(user) })
 }
 
-export function clearStoredUser(): void {
-  window.localStorage.removeItem(USER_STORAGE_KEY)
+export async function clearStoredUser(): Promise<void> {
+  await Preferences.remove({ key: USER_KEY })
 }
 
-export function clearAuthState(): void {
-  clearStoredToken()
-  clearStoredUser()
-  window.localStorage.removeItem(AUTH_READY_STORAGE_KEY)
+export async function clearAuthState(): Promise<void> {
+  await Promise.all([
+    Preferences.remove({ key: TOKEN_KEY }),
+    Preferences.remove({ key: USER_KEY }),
+    Preferences.remove({ key: AUTH_READY_KEY }),
+  ])
+}
+
+export async function setAuthReady(): Promise<void> {
+  await Preferences.set({ key: AUTH_READY_KEY, value: "true" })
+}
+
+export async function isAuthReady(): Promise<boolean> {
+  const { value } = await Preferences.get({ key: AUTH_READY_KEY })
+  return value === "true"
 }
 
 export function isAdminUser(user: AuthUser | null): boolean {
   return user?.role === "admin"
-}
-
-export function setAuthReady(): void {
-  window.localStorage.setItem(AUTH_READY_STORAGE_KEY, "true")
-}
-
-export function isAuthReady(): boolean {
-  return window.localStorage.getItem(AUTH_READY_STORAGE_KEY) === "true"
 }

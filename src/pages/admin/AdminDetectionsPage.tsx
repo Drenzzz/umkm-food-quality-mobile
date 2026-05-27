@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { fetchAdminDetections, type AdminDetectionItem } from "@/lib/api"
-import { getStoredToken } from "@/lib/auth"
+import { useAuth } from "@/lib/auth-context"
 
 
 type FilterValue = "all" | "layak_jual" | "tidak_layak_jual"
@@ -75,7 +75,7 @@ function DetectionCard({ item }: { item: AdminDetectionItem }) {
 
 
 export default function AdminDetectionsPage() {
-  const token = getStoredToken()
+  const { token } = useAuth()
   const [items, setItems] = useState<AdminDetectionItem[]>([])
   const [filter, setFilter] = useState<FilterValue>("all")
   const [errorMessage, setErrorMessage] = useState("")
