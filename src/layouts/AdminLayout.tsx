@@ -1,5 +1,6 @@
 import { Outlet, Link, useLocation } from "react-router-dom"
 
+import { PageTransition } from "@/components/motion/PageTransition"
 import { cn } from "@/lib/utils"
 
 export default function AdminLayout() {
@@ -44,7 +45,9 @@ export default function AdminLayout() {
       </header>
 
       <main className="mx-auto max-w-md px-4 py-6">
-        <Outlet />
+        <PageTransition>
+          <Outlet />
+        </PageTransition>
       </main>
     </div>
   )

@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from "react"
-import { Bar, BarChart, Cell, ResponsiveContainer, XAxis, YAxis } from "recharts"
 import { Activity, Boxes, ShieldAlert } from "lucide-react"
 import { motion, type Variants } from "motion/react"
 
@@ -178,12 +177,7 @@ export default function AdminDashboard() {
     )
   }
 
-  const chartData = summary
-    ? [
-        { name: "Layak", value: summary.total_layak_jual, color: "var(--color-sage)" },
-        { name: "Tidak Layak", value: summary.total_tidak_layak_jual, color: "var(--color-terracotta)" },
-      ]
-    : []
+  const maxChartValue = Math.max(summary?.total_layak_jual ?? 0, summary?.total_tidak_layak_jual ?? 0, 1)
 
   return (
     <motion.div initial="hidden" animate="show" className="space-y-5 pb-10">
@@ -224,16 +218,27 @@ export default function AdminDashboard() {
                   </div>
                   <Boxes className="h-6 w-6 text-terracotta" />
                 </div>
-                 <div className="h-40">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={chartData} margin={{ left: -24, right: 4, top: 8, bottom: 0 }} barSize={68}>
-                      <XAxis dataKey="name" tickLine={false} axisLine={false} tick={{ fontSize: 12 }} />
-                      <YAxis allowDecimals={false} tickLine={false} axisLine={false} tick={{ fontSize: 12 }} />
-                      <Bar dataKey="value" radius={[10, 10, 0, 0]}>
-                        {chartData.map((entry) => <Cell key={entry.name} fill={entry.color} />)}
-                      </Bar>
-                    </BarChart>
-                  </ResponsiveContainer>
+                <div className="grid h-40 grid-cols-2 items-end gap-4 border-b-2 border-ink/20 px-2 pt-4">
+                  <div className="flex h-full flex-col justify-end gap-2">
+                    <div
+                      className="min-h-3 rounded-t-2xl border-2 border-ink bg-sage shadow-brutal-xs"
+                      style={{ height: `${Math.max(8, (summary.total_layak_jual / maxChartValue) * 100)}%` }}
+                    />
+                    <div className="text-center">
+                      <p className="font-mono text-lg font-bold text-ink">{summary.total_layak_jual}</p>
+                      <p className="text-xs text-muted-foreground">Layak</p>
+                    </div>
+                  </div>
+                  <div className="flex h-full flex-col justify-end gap-2">
+                    <div
+                      className="min-h-3 rounded-t-2xl border-2 border-ink bg-terracotta shadow-brutal-xs"
+                      style={{ height: `${Math.max(8, (summary.total_tidak_layak_jual / maxChartValue) * 100)}%` }}
+                    />
+                    <div className="text-center">
+                      <p className="font-mono text-lg font-bold text-ink">{summary.total_tidak_layak_jual}</p>
+                      <p className="text-xs text-muted-foreground">Tidak Layak Jual</p>
+                    </div>
+                  </div>
                 </div>
               </CardContent>
             </Card>

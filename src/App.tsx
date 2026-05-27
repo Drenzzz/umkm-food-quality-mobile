@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom"
 
 import AuthBootstrapScreen from "./components/auth-bootstrap-screen"
+import RootErrorBoundary from "./components/root-error-boundary"
 import AdminRoute from "./components/route-guards/AdminRoute"
 import ProtectedRoute from "./components/route-guards/ProtectedRoute"
 import PublicRoute from "./components/route-guards/PublicRoute"
@@ -58,9 +59,7 @@ function AppRoutes() {
           </Route>
         </Route>
 
-        <Route path="/" element={<PublicRoute />}>
-          <Route index element={<Navigate to="/login" replace />} />
-        </Route>
+        <Route path="/" element={<Navigate to="/login" replace />} />
         <Route path="*" element={<div>404 - Page Not Found</div>} />
       </Routes>
     </BrowserRouter>
@@ -70,9 +69,11 @@ function AppRoutes() {
 
 function App() {
   return (
-    <AuthProvider>
-      <AppRoutes />
-    </AuthProvider>
+    <RootErrorBoundary>
+        <AuthProvider>
+          <AppRoutes />
+        </AuthProvider>
+    </RootErrorBoundary>
   )
 }
 

@@ -1,6 +1,7 @@
 import { Outlet, Link } from "react-router-dom"
 
 import { BrandLogo } from "@/components/brand/BrandLogo"
+import { PageTransition } from "@/components/motion/PageTransition"
 import FloatingDock from "@/components/nav/FloatingDock"
 import { useAuth } from "@/lib/auth-context"
 
@@ -11,7 +12,7 @@ export default function AppLayout() {
   return (
     <div className="min-h-screen bg-background paper-texture">
       <header className="sticky top-0 z-20 border-b-2 border-ink bg-cream/95 backdrop-blur supports-[backdrop-filter]:bg-cream/80">
-        <div className="mx-auto flex max-w-md items-center justify-between px-5 py-3">
+        <div className="mx-auto flex max-w-md items-center justify-between px-5 py-3 sm:max-w-lg">
           <div className="flex items-center gap-3">
             <BrandLogo size="sm" />
             <span className="font-serif text-base italic text-ink">FoodQCheck</span>
@@ -28,8 +29,10 @@ export default function AppLayout() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-md px-4 py-6 pb-32">
-        <Outlet />
+      <main className="mx-auto max-w-md px-4 py-6 pb-32 sm:max-w-lg">
+        <PageTransition>
+          <Outlet />
+        </PageTransition>
       </main>
 
       <FloatingDock />
