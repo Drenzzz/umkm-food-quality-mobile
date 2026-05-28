@@ -20,6 +20,7 @@ import AdminDashboard from "./pages/admin/AdminDashboard"
 import AdminDetectionsPage from "./pages/admin/AdminDetectionsPage"
 import AdminDetectionDetailPage from "./pages/admin/AdminDetectionDetailPage"
 import { AuthProvider, useAuth } from "./lib/auth-context"
+import { ToastProvider } from "./lib/toast-context"
 
 
 function AppRoutes() {
@@ -72,9 +73,11 @@ function AppRoutes() {
 function App() {
   return (
     <RootErrorBoundary>
+      <ToastProvider>
         <AuthProvider>
           <AppRoutes />
         </AuthProvider>
+      </ToastProvider>
     </RootErrorBoundary>
   )
 }
