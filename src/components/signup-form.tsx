@@ -52,7 +52,7 @@ export function SignupForm({ className }: { className?: string }) {
 
     try {
       await registerUser({ name, email, password })
-      navigate("/login", { replace: true })
+      navigate(`/verify-email-info?email=${encodeURIComponent(email.trim())}`, { replace: true })
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : "Registration failed")
     } finally {

@@ -3,6 +3,7 @@ import { Outlet, Link } from "react-router-dom"
 import { BrandLogo } from "@/components/brand/BrandLogo"
 import { PageTransition } from "@/components/motion/PageTransition"
 import FloatingDock from "@/components/nav/FloatingDock"
+import SwipeNavigator from "@/components/nav/SwipeNavigator"
 import { useAuth } from "@/lib/auth-context"
 
 
@@ -30,9 +31,11 @@ export default function AppLayout() {
       </header>
 
       <main className="mx-auto max-w-md px-4 py-6 pb-32 sm:max-w-lg">
-        <PageTransition>
-          <Outlet />
-        </PageTransition>
+        <SwipeNavigator>
+          <PageTransition>
+            <Outlet />
+          </PageTransition>
+        </SwipeNavigator>
       </main>
 
       <FloatingDock />

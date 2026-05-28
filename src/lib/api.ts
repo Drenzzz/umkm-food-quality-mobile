@@ -177,6 +177,11 @@ export type MessageResponse = {
 }
 
 
+type VerifyEmailPayload = {
+  token: string
+}
+
+
 export async function registerUser(payload: RegisterPayload): Promise<AuthUser> {
   return request<AuthUser>("/auth/register", {
     method: "POST",
@@ -237,6 +242,24 @@ export async function resetPassword(payload: ResetPasswordPayload): Promise<Mess
   return request<MessageResponse>("/auth/reset-password", {
     method: "POST",
     data: payload,
+  })
+}
+
+
+export async function verifyEmail(payload: VerifyEmailPayload): Promise<MessageResponse> {
+  return request<MessageResponse>("/auth/verify-email", {
+    method: "POST",
+    data: payload,
+  })
+}
+
+
+export async function resendVerification(token: string): Promise<MessageResponse> {
+  return request<MessageResponse>("/auth/resend-verification", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
   })
 }
 

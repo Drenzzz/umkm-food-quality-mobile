@@ -1,25 +1,9 @@
 import { Link, useLocation } from "react-router-dom"
 import { Haptics, ImpactStyle } from "@capacitor/haptics"
 import { AnimatePresence, motion } from "motion/react"
-import { BookOpen, CircleUserRound, Clock3, Home, ScanSearch } from "lucide-react"
 
+import { DOCK_NAV_ITEMS } from "@/lib/dock-navigation"
 import { cn } from "@/lib/utils"
-
-
-type NavItem = {
-  path: string
-  label: string
-  icon: React.ElementType
-  isFab?: boolean
-}
-
-const NAV_ITEMS: NavItem[] = [
-  { path: "/app/home", label: "Home", icon: Home },
-  { path: "/app/history", label: "Riwayat", icon: Clock3 },
-  { path: "/app/detect", label: "Deteksi", icon: ScanSearch, isFab: true },
-  { path: "/app/guide", label: "Panduan", icon: BookOpen },
-  { path: "/app/profile", label: "Profil", icon: CircleUserRound },
-]
 
 function isPathActive(itemPath: string, currentPath: string, isFab?: boolean): boolean {
   if (isFab) return false
@@ -39,7 +23,7 @@ export default function FloatingDock() {
   return (
     <div className="fixed inset-x-0 bottom-0 z-30 flex justify-center pb-safe px-4 pb-3">
       <nav className="relative flex w-full max-w-sm items-end justify-around rounded-2xl border-2 border-ink bg-cream px-2 py-2 shadow-brutal sm:max-w-md">
-        {NAV_ITEMS.map((item) => {
+        {DOCK_NAV_ITEMS.map((item) => {
           const Icon = item.icon
           const isActive = isPathActive(item.path, location.pathname, item.isFab)
 
