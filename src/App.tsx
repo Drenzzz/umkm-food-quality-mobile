@@ -20,6 +20,7 @@ import GuidePage from "./pages/app/GuidePage"
 import ProfilePage from "./pages/app/ProfilePage"
 import EditProfilePage from "./pages/app/EditProfilePage"
 import ChangePasswordPage from "./pages/app/ChangePasswordPage"
+import DeleteAccountPage from "./pages/app/DeleteAccountPage"
 import AdminDashboard from "./pages/admin/AdminDashboard"
 import AdminDetectionsPage from "./pages/admin/AdminDetectionsPage"
 import AdminDetectionDetailPage from "./pages/admin/AdminDetectionDetailPage"
@@ -57,6 +58,7 @@ function AppRoutes() {
             <Route path="profile" element={<ProfilePage />} />
             <Route path="profile/edit" element={<EditProfilePage />} />
             <Route path="profile/password" element={<ChangePasswordPage />} />
+            <Route path="profile/delete" element={<DeleteAccountPage />} />
           </Route>
         </Route>
 

@@ -167,6 +167,11 @@ type ResetPasswordPayload = {
 }
 
 
+type DeleteAccountPayload = {
+  current_password: string
+}
+
+
 export type MessageResponse = {
   message: string
 }
@@ -231,6 +236,17 @@ export async function requestPasswordReset(payload: ForgotPasswordPayload): Prom
 export async function resetPassword(payload: ResetPasswordPayload): Promise<MessageResponse> {
   return request<MessageResponse>("/auth/reset-password", {
     method: "POST",
+    data: payload,
+  })
+}
+
+
+export async function deleteAccount(token: string, payload: DeleteAccountPayload): Promise<MessageResponse> {
+  return request<MessageResponse>("/auth/me", {
+    method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
     data: payload,
   })
 }
