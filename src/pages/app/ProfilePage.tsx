@@ -105,7 +105,7 @@ export default function ProfilePage() {
       <motion.section custom={2} variants={fadeUp} className="grid grid-cols-3 gap-2">
         <StatCard value={history.length} label="Total" />
         <StatCard value={sellableCount} label="Layak" tone="sage" />
-        <StatCard value={rejectedCount} label="Cek Ulang" tone="terracotta" />
+        <StatCard value={rejectedCount} label="Tidak Layak" tone="terracotta" />
       </motion.section>
 
       {errorMessage ? <ErrorBanner message={errorMessage} onRetry={() => void loadStats()} /> : null}

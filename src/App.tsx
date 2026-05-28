@@ -9,6 +9,7 @@ import AppLayout from "./layouts/AppLayout"
 import AdminLayout from "./layouts/AdminLayout"
 import LoginPage from "./pages/auth/LoginPage"
 import RegisterPage from "./pages/auth/RegisterPage"
+import HomePage from "./pages/app/HomePage"
 import DetectPage from "./pages/app/DetectPage"
 import HistoryPage from "./pages/app/HistoryPage"
 import HistoryDetailPage from "./pages/app/HistoryDetailPage"
@@ -38,7 +39,8 @@ function AppRoutes() {
 
         <Route element={<ProtectedRoute />}>
           <Route path="/app" element={<AppLayout />}>
-            <Route index element={<Navigate to="/app/detect" replace />} />
+            <Route index element={<Navigate to="/app/home" replace />} />
+            <Route path="home" element={<HomePage />} />
             <Route path="detect" element={<DetectPage />} />
             <Route path="history" element={<HistoryPage />} />
             <Route path="history/:detectionId" element={<HistoryDetailPage />} />

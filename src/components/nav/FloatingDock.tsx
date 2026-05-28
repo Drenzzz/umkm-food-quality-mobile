@@ -14,7 +14,7 @@ type NavItem = {
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { path: "/app/detect", label: "Home", icon: Home },
+  { path: "/app/home", label: "Home", icon: Home },
   { path: "/app/history", label: "Riwayat", icon: Clock3 },
   { path: "/app/detect", label: "Deteksi", icon: ScanSearch, isFab: true },
   { path: "/app/guide", label: "Panduan", icon: BookOpen },
@@ -23,8 +23,8 @@ const NAV_ITEMS: NavItem[] = [
 
 function isPathActive(itemPath: string, currentPath: string, isFab?: boolean): boolean {
   if (isFab) return false
-  if (itemPath === "/app/detect") {
-    return currentPath === "/app/detect" || currentPath === "/app" || currentPath.startsWith("/app/result")
+  if (itemPath === "/app/home") {
+    return currentPath === "/app/home" || currentPath === "/app"
   }
   return currentPath === itemPath || currentPath.startsWith(itemPath + "/")
 }

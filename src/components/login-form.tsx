@@ -43,7 +43,7 @@ export function LoginForm({ className }: { className?: string }) {
       await setStoredToken(loginResponse.access_token)
       const user = await fetchCurrentUser(loginResponse.access_token)
       await signIn(loginResponse.access_token, user)
-      navigate(user.role === "admin" ? "/admin/dashboard" : "/app/detect", { replace: true })
+      navigate(user.role === "admin" ? "/admin/dashboard" : "/app/home", { replace: true })
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : "Login failed")
     } finally {
