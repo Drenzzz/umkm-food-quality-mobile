@@ -268,6 +268,11 @@ export type HistoryListResponse = {
 }
 
 
+type BulkDeleteHistoryPayload = {
+  ids: number[]
+}
+
+
 export async function fetchHistoryList(token: string): Promise<HistoryListResponse> {
   return request<HistoryListResponse>("/history", {
     method: "GET",
@@ -294,6 +299,27 @@ export async function fetchLatestHistory(token: string): Promise<HistoryDetailRe
     headers: {
       Authorization: `Bearer ${token}`,
     },
+  })
+}
+
+
+export async function deleteHistoryItem(token: string, detectionId: number): Promise<MessageResponse> {
+  return request<MessageResponse>(`/history/${detectionId}`, {
+    method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  })
+}
+
+
+export async function deleteHistoryBulk(token: string, payload: BulkDeleteHistoryPayload): Promise<MessageResponse> {
+  return request<MessageResponse>("/history", {
+    method: "DELETE",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    data: payload,
   })
 }
 
