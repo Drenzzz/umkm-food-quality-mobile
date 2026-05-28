@@ -112,6 +112,12 @@ export function LoginForm({ className }: { className?: string }) {
           </div>
         </motion.div>
 
+        <motion.div custom={3} variants={fieldVariants} initial="hidden" animate="visible" className="-mt-1 text-right">
+          <Link to="/forgot-password" className="text-sm font-semibold text-terracotta underline underline-offset-4">
+            Forgot password?
+          </Link>
+        </motion.div>
+
         {errorMessage ? (
           <motion.p
             initial={{ opacity: 0, x: -8 }}
@@ -122,7 +128,7 @@ export function LoginForm({ className }: { className?: string }) {
           </motion.p>
         ) : null}
 
-        <motion.div custom={3} variants={fieldVariants} initial="hidden" animate="visible">
+        <motion.div custom={4} variants={fieldVariants} initial="hidden" animate="visible">
           <motion.button
             type="submit"
             disabled={isSubmitting}
@@ -139,9 +145,9 @@ export function LoginForm({ className }: { className?: string }) {
         </motion.div>
       </div>
 
-      <motion.p
-        custom={4}
-        variants={fieldVariants}
+        <motion.p
+          custom={5}
+          variants={fieldVariants}
         initial="hidden"
         animate="visible"
         className="mt-6 text-center text-sm text-muted-foreground"

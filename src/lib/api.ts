@@ -156,6 +156,22 @@ type ChangePasswordPayload = {
 }
 
 
+type ForgotPasswordPayload = {
+  email: string
+}
+
+
+type ResetPasswordPayload = {
+  token: string
+  new_password: string
+}
+
+
+export type MessageResponse = {
+  message: string
+}
+
+
 export async function registerUser(payload: RegisterPayload): Promise<AuthUser> {
   return request<AuthUser>("/auth/register", {
     method: "POST",
@@ -199,6 +215,22 @@ export async function changePassword(token: string, payload: ChangePasswordPaylo
     headers: {
       Authorization: `Bearer ${token}`,
     },
+    data: payload,
+  })
+}
+
+
+export async function requestPasswordReset(payload: ForgotPasswordPayload): Promise<MessageResponse> {
+  return request<MessageResponse>("/auth/forgot-password", {
+    method: "POST",
+    data: payload,
+  })
+}
+
+
+export async function resetPassword(payload: ResetPasswordPayload): Promise<MessageResponse> {
+  return request<MessageResponse>("/auth/reset-password", {
+    method: "POST",
     data: payload,
   })
 }
