@@ -150,6 +150,12 @@ type UpdateProfilePayload = {
 }
 
 
+type ChangePasswordPayload = {
+  current_password: string
+  new_password: string
+}
+
+
 export async function registerUser(payload: RegisterPayload): Promise<AuthUser> {
   return request<AuthUser>("/auth/register", {
     method: "POST",
@@ -179,6 +185,17 @@ export async function fetchCurrentUser(token: string): Promise<AuthUser> {
 export async function updateProfile(token: string, payload: UpdateProfilePayload): Promise<AuthUser> {
   return request<AuthUser>("/auth/me", {
     method: "PATCH",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    data: payload,
+  })
+}
+
+
+export async function changePassword(token: string, payload: ChangePasswordPayload): Promise<AuthUser> {
+  return request<AuthUser>("/auth/change-password", {
+    method: "POST",
     headers: {
       Authorization: `Bearer ${token}`,
     },
