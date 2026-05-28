@@ -143,6 +143,13 @@ type DetectPayload = {
 }
 
 
+type UpdateProfilePayload = {
+  name: string
+  email: string
+  current_password: string
+}
+
+
 export async function registerUser(payload: RegisterPayload): Promise<AuthUser> {
   return request<AuthUser>("/auth/register", {
     method: "POST",
@@ -165,6 +172,17 @@ export async function fetchCurrentUser(token: string): Promise<AuthUser> {
     headers: {
       Authorization: `Bearer ${token}`,
     },
+  })
+}
+
+
+export async function updateProfile(token: string, payload: UpdateProfilePayload): Promise<AuthUser> {
+  return request<AuthUser>("/auth/me", {
+    method: "PATCH",
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+    data: payload,
   })
 }
 
@@ -256,7 +274,7 @@ export async function fetchAdminModels(token: string): Promise<AdminModelRegistr
 
 
 type RequestOptions = {
-  method: "GET" | "POST"
+  method: "DELETE" | "GET" | "PATCH" | "POST"
   headers?: Record<string, string>
   data?: unknown
 }

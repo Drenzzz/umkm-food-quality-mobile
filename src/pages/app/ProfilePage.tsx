@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { BarChart3, LogOut, Shield } from "lucide-react"
+import { BarChart3, LogOut, Pencil, Shield } from "lucide-react"
 import { motion, type Variants } from "motion/react"
 
 import { Button } from "@/components/ui/button"
@@ -111,6 +111,18 @@ export default function ProfilePage() {
       {errorMessage ? <ErrorBanner message={errorMessage} onRetry={() => void loadStats()} /> : null}
 
       <motion.section custom={3} variants={fadeUp} className="space-y-3">
+        <button
+          type="button"
+          onClick={() => navigate("/app/profile/edit")}
+          className="flex w-full items-center justify-between rounded-2xl border-2 border-ink bg-white p-4 text-left shadow-brutal-xs transition-all active:translate-x-[2px] active:translate-y-[2px]"
+        >
+          <span className="inline-flex items-center gap-3 font-semibold text-ink">
+            <Pencil className="h-5 w-5 text-terracotta" />
+            Edit Profile
+          </span>
+          <span className="text-ink/45">→</span>
+        </button>
+
         {isAdmin ? (
           <button
             type="button"

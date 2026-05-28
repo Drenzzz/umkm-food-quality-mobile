@@ -21,6 +21,7 @@ type AuthState = {
 
 type AuthContextValue = AuthState & {
   isAdmin: boolean
+  refreshUser: (user: AuthUser) => Promise<void>
   signIn: (token: string, user: AuthUser) => Promise<void>
   signOut: () => Promise<void>
 }
@@ -43,6 +44,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await setStoredUser(user)
     await setAuthReady()
     setState({ token, user, isBootstrapping: false })
+  }, [])
+
+  const refreshUser = useCallback(async (user: AuthUser) => {
+    await setStoredUser(user)
+    setState((current) => ({ ...current, user }))
   }, [])
 
   useEffect(() => {
@@ -88,6 +94,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       value={{
         ...state,
         isAdmin: isAdminUser(state.user),
+        refreshUser,
         signIn,
         signOut,
       }}
