@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useCallback, useDeferredValue, useEffect, useMemo, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { ArrowRight, CheckCheck, Image as ImageIcon, ScanSearch, Trash2, X } from "lucide-react"
-import { motion, type Variants } from "motion/react"
+import { m, type Variants } from "motion/react"
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -64,7 +64,7 @@ function HistoryItemCard({
   }
 
   return (
-    <motion.div variants={fadeUp}>
+    <m.div variants={fadeUp} className="cv-auto">
       <Card
         className={cn(
           "relative cursor-pointer overflow-hidden rounded-[1.75rem] border-2 border-ink bg-white py-0 shadow-brutal-sm transition-transform active:translate-x-[2px] active:translate-y-[2px]",
@@ -78,6 +78,8 @@ function HistoryItemCard({
             <img
               src={item.image_url}
               alt={getLabelDisplay(item.label_key)}
+              loading="lazy"
+              decoding="async"
               className="absolute inset-0 h-full w-full object-cover"
             />
             <ImageIcon className="absolute left-1/2 top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 text-ink/25" />
@@ -112,6 +114,7 @@ function HistoryItemCard({
                   strokeWidth={4}
                   valueClassName="text-[10px]"
                   decimals={0}
+                  animate={false}
                 />
                 <ArrowRight className="h-4 w-4 text-ink/45" />
               </>
@@ -119,7 +122,7 @@ function HistoryItemCard({
           </div>
         </CardContent>
       </Card>
-    </motion.div>
+    </m.div>
   )
 }
 
@@ -135,6 +138,7 @@ export default function HistoryPage() {
   const [errorMessage, setErrorMessage] = useState("")
   const [isDeleting, setIsDeleting] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
+  const deferredFilter = useDeferredValue(filter)
 
   const loadHistory = useCallback(async () => {
     if (!token) {
@@ -159,9 +163,9 @@ export default function HistoryPage() {
   }, [loadHistory])
 
   const filteredItems = useMemo(() => {
-    if (filter === "all") return items
-    return items.filter((item) => item.label_key === filter)
-  }, [items, filter])
+    if (deferredFilter === "all") return items
+    return items.filter((item) => item.label_key === deferredFilter)
+  }, [items, deferredFilter])
 
   const isSelectionMode = selectedIds.length > 0
 
@@ -216,17 +220,17 @@ export default function HistoryPage() {
   }
 
   return (
-    <motion.div initial="hidden" animate="show" className="space-y-5 pb-32">
-      <motion.section variants={fadeUp} className="space-y-2">
+    <m.div initial="hidden" animate="show" className="space-y-5 pb-32">
+      <m.section variants={fadeUp} className="space-y-2">
         <div className="flex items-center gap-2">
           <span className="h-1 w-8 bg-terracotta" />
           <span className="text-xs font-semibold uppercase tracking-widest text-terracotta">Arsip Kualitas</span>
         </div>
         <h1 className="font-serif text-5xl leading-none text-ink">Riwayat</h1>
         <p className="text-sm text-muted-foreground">Semua hasil deteksi produk tersimpan rapi di sini.</p>
-      </motion.section>
+      </m.section>
 
-      <motion.section variants={fadeUp} className="grid grid-cols-3 gap-2">
+      <m.section variants={fadeUp} className="grid grid-cols-3 gap-2">
         <div className="rounded-2xl border-2 border-ink bg-white p-3 shadow-brutal-xs">
           <p className="font-mono text-2xl font-bold text-ink">{items.length}</p>
           <p className="text-[10px] uppercase tracking-widest text-ink/45">Total</p>
@@ -239,9 +243,9 @@ export default function HistoryPage() {
           <p className="font-mono text-2xl font-bold text-terracotta">{rejectedCount}</p>
           <p className="text-[10px] uppercase tracking-widest text-ink/45">Tidak Layak Jual</p>
         </div>
-      </motion.section>
+      </m.section>
 
-      <motion.section variants={fadeUp} className="rounded-[1.75rem] border-2 border-ink bg-white p-3 shadow-brutal-xs">
+      <m.section variants={fadeUp} className="rounded-[1.75rem] border-2 border-ink bg-white p-3 shadow-brutal-xs">
         <div className="flex items-center justify-between gap-3">
           <div>
             <p className="text-sm font-semibold text-ink">History Actions</p>
@@ -287,9 +291,9 @@ export default function HistoryPage() {
             </Button>
           </div>
         </div>
-      </motion.section>
+      </m.section>
 
-      <motion.section variants={fadeUp}>
+      <m.section variants={fadeUp}>
         <Tabs value={filter} onValueChange={(value) => setFilter(value as FilterValue)}>
           <TabsList className="grid h-auto w-full grid-cols-3 gap-2 rounded-none bg-transparent p-0">
             <TabsTrigger className="h-10 rounded-2xl !border-2 !border-ink bg-white px-3 text-xs font-semibold text-ink/55 shadow-brutal-xs data-active:!bg-ink data-active:!text-cream data-active:shadow-none" value="all">Semua</TabsTrigger>
@@ -297,7 +301,7 @@ export default function HistoryPage() {
             <TabsTrigger className="h-10 rounded-2xl !border-2 !border-ink bg-white px-2 text-[10px] font-semibold leading-tight text-ink/55 shadow-brutal-xs data-active:!bg-terracotta data-active:!text-cream data-active:shadow-none" value="tidak_layak_jual">Tidak Layak Jual</TabsTrigger>
           </TabsList>
         </Tabs>
-      </motion.section>
+      </m.section>
 
       {errorMessage ? (
         <ErrorBanner
@@ -316,7 +320,7 @@ export default function HistoryPage() {
           icon={<ScanSearch className="h-6 w-6 text-ink/45" />}
         />
       ) : (
-        <motion.div variants={fadeUp} className="space-y-4">
+        <m.div variants={fadeUp} className="space-y-4">
           {filteredItems.map((item) => (
             <HistoryItemCard
               key={item.id}
@@ -326,8 +330,8 @@ export default function HistoryPage() {
               onSelect={toggleItemSelection}
             />
           ))}
-        </motion.div>
+        </m.div>
       )}
-    </motion.div>
+    </m.div>
   )
 }

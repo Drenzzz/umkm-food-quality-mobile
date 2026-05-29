@@ -32,7 +32,7 @@ export default function AppBottomNav() {
   const location = useLocation()
 
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-20 border-t bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+    <nav className="fixed inset-x-0 bottom-0 z-20 border-t-2 border-ink bg-background">
       <div className="mx-auto flex max-w-md items-center justify-around px-3 py-2">
         {navItems.map((item) => {
           const Icon = item.icon

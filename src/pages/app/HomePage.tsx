@@ -49,6 +49,8 @@ function RecentCard({ item }: { item: HistoryListItem }) {
         <img
           src={item.image_url}
           alt={item.label_key}
+          loading="lazy"
+          decoding="async"
           className="absolute inset-0 h-full w-full object-cover"
         />
       </div>

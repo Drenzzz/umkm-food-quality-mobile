@@ -13,7 +13,7 @@ export default function AdminLayout() {
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+      <header className="border-b-2 border-ink bg-background">
         <div className="mx-auto flex max-w-md flex-col gap-4 px-5 py-4">
           <div className="flex items-center justify-between gap-4">
             <h1 className="text-xl font-bold tracking-tight">Admin Panel</h1>
