@@ -27,6 +27,7 @@ export function ConfidenceRing({
 }: ConfidenceRingProps) {
   const radius = (size - strokeWidth * 2) / 2
   const circumference = 2 * Math.PI * radius
+  const useStaticRing = !shouldAnimate || size <= 56
   const progress = useMotionValue(0)
   const dashOffset = useTransform(progress, (v) => circumference - (v / 100) * circumference)
 
@@ -52,6 +53,47 @@ export function ConfidenceRing({
 
   const cx = size / 2
   const cy = size / 2
+
+  if (useStaticRing) {
+    const strokeDashoffset = circumference - (Math.max(0, Math.min(100, value)) / 100) * circumference
+
+    return (
+      <div className={cn("relative inline-flex items-center justify-center", className)}>
+        <svg width={size} height={size} style={{ transform: "rotate(-90deg)" }}>
+          <circle
+            cx={cx}
+            cy={cy}
+            r={radius}
+            fill="none"
+            stroke="oklch(0.88 0.018 68)"
+            strokeWidth={strokeWidth}
+          />
+          <circle
+            cx={cx}
+            cy={cy}
+            r={radius}
+            fill="none"
+            stroke={ringColor}
+            strokeWidth={strokeWidth}
+            strokeLinecap="square"
+            strokeDasharray={circumference}
+            strokeDashoffset={strokeDashoffset}
+          />
+        </svg>
+        <div className="absolute inset-0 flex flex-col items-center justify-center">
+          <span
+            className={cn(
+              "font-mono text-3xl font-bold leading-none",
+              resolvedVariant === "sage" ? "text-sage" : "text-terracotta",
+              valueClassName
+            )}
+          >
+            {value.toFixed(decimals)}%
+          </span>
+        </div>
+      </div>
+    )
+  }
 
   return (
     <div className={cn("relative inline-flex items-center justify-center", className)}>

@@ -1,4 +1,4 @@
-import { motion } from "motion/react"
+import { m } from "motion/react"
 import { cn } from "@/lib/utils"
 
 
@@ -19,7 +19,7 @@ export function ScannerOverlay({ active = true, className }: ScannerOverlayProps
       <span className="absolute bottom-2 right-2 h-5 w-5 border-b-2 border-r-2 border-terracotta" />
 
       {/* Sweep line */}
-      <motion.div
+      <m.div
         className="absolute inset-x-0 h-0.5 bg-gradient-to-r from-transparent via-terracotta to-transparent"
         initial={{ top: "0%" }}
         animate={{ top: ["0%", "100%", "0%"] }}

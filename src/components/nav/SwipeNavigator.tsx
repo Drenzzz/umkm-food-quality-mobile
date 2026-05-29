@@ -1,6 +1,5 @@
-import type { ReactNode } from "react"
+import { useRef, type PointerEvent, type ReactNode } from "react"
 import { Haptics, ImpactStyle } from "@capacitor/haptics"
-import { motion } from "motion/react"
 import { useLocation, useNavigate } from "react-router-dom"
 
 import { DOCK_NAV_ITEMS } from "@/lib/dock-navigation"
@@ -15,6 +14,7 @@ type SwipeNavigatorProps = {
 export default function SwipeNavigator({ children }: SwipeNavigatorProps) {
   const location = useLocation()
   const navigate = useNavigate()
+  const pointerStateRef = useRef<{ x: number; time: number } | null>(null)
 
   const currentIndex = DOCK_NAV_ITEMS.findIndex((item) => item.path === location.pathname)
 
@@ -28,11 +28,25 @@ export default function SwipeNavigator({ children }: SwipeNavigatorProps) {
     navigate(nextPath)
   }
 
-  function handleDragEnd(_: MouseEvent | TouchEvent | PointerEvent, info: { offset: { x: number }; velocity: { x: number } }) {
-    if (currentIndex === -1) return
+  function handlePointerDown(event: PointerEvent<HTMLDivElement>) {
+    pointerStateRef.current = {
+      x: event.clientX,
+      time: performance.now(),
+    }
+  }
 
-    const shouldGoPrevious = info.offset.x > SWIPE_THRESHOLD || info.velocity.x > SWIPE_VELOCITY_THRESHOLD
-    const shouldGoNext = info.offset.x < -SWIPE_THRESHOLD || info.velocity.x < -SWIPE_VELOCITY_THRESHOLD
+  function handlePointerUp(event: PointerEvent<HTMLDivElement>) {
+    const start = pointerStateRef.current
+    pointerStateRef.current = null
+
+    if (!start || currentIndex === -1) return
+
+    const elapsed = Math.max(performance.now() - start.time, 1)
+    const offsetX = event.clientX - start.x
+    const velocityX = (offsetX / elapsed) * 1000
+
+    const shouldGoPrevious = offsetX > SWIPE_THRESHOLD || velocityX > SWIPE_VELOCITY_THRESHOLD
+    const shouldGoNext = offsetX < -SWIPE_THRESHOLD || velocityX < -SWIPE_VELOCITY_THRESHOLD
 
     if (shouldGoPrevious) {
       void navigateTo(currentIndex - 1)
@@ -44,17 +58,26 @@ export default function SwipeNavigator({ children }: SwipeNavigatorProps) {
     }
   }
 
+  function handlePointerCancel() {
+    pointerStateRef.current = null
+  }
+
+  function handlePointerLeave(event: PointerEvent<HTMLDivElement>) {
+    if (event.buttons === 0) {
+      pointerStateRef.current = null
+    }
+  }
+
   return (
-    <motion.div
-      drag="x"
-      dragConstraints={{ left: 0, right: 0 }}
-      dragElastic={0.12}
-      dragMomentum={false}
-      onDragEnd={handleDragEnd}
+    <div
+      onPointerDown={handlePointerDown}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerCancel}
+      onPointerLeave={handlePointerLeave}
       className="min-h-0"
       style={{ touchAction: "pan-y" }}
     >
       {children}
-    </motion.div>
+    </div>
   )
 }

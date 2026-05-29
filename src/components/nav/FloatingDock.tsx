@@ -1,6 +1,6 @@
 import { Link, useLocation } from "react-router-dom"
 import { Haptics, ImpactStyle } from "@capacitor/haptics"
-import { AnimatePresence, motion } from "motion/react"
+import { AnimatePresence, m } from "motion/react"
 
 import { DOCK_NAV_ITEMS } from "@/lib/dock-navigation"
 import { cn } from "@/lib/utils"
@@ -35,13 +35,13 @@ export default function FloatingDock() {
                 onClick={tapHaptic}
                 className="relative -mt-6 flex flex-col items-center gap-1"
               >
-                <motion.div
+                <m.div
                   whileTap={{ scale: 0.9 }}
                   transition={{ type: "spring", stiffness: 400, damping: 20 }}
                   className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-ink bg-terracotta shadow-brutal"
                 >
                   <Icon className="h-6 w-6 text-cream" strokeWidth={2} />
-                </motion.div>
+                </m.div>
                 <span className="text-[10px] font-medium text-ink/70">{item.label}</span>
               </Link>
             )
@@ -57,7 +57,7 @@ export default function FloatingDock() {
               <div className="relative flex h-8 w-8 items-center justify-center">
                 <AnimatePresence>
                   {isActive && (
-                    <motion.div
+                    <m.div
                       layoutId="dock-active-bg"
                       className="absolute inset-0 rounded-md bg-ink"
                       initial={{ opacity: 0, scale: 0.8 }}

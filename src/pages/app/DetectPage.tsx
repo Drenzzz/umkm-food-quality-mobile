@@ -2,7 +2,7 @@ import { useRef, useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { ArrowLeft, Camera, CheckCircle2, Image as ImageIcon, RefreshCw, Sparkles } from "lucide-react"
 import { Camera as CapCamera, CameraResultType, CameraSource } from "@capacitor/camera"
-import { AnimatePresence, motion, type Variants } from "framer-motion"
+import { AnimatePresence, m, type Variants } from "motion/react"
 
 import { ErrorBanner } from "@/components/error-banner"
 import { Button } from "@/components/ui/button"
@@ -111,7 +111,7 @@ export default function DetectPage() {
 
   return (
     <div className="relative">
-      <motion.div
+      <m.div
         initial="hidden"
         animate="show"
         variants={{
@@ -120,7 +120,7 @@ export default function DetectPage() {
         }}
         className="space-y-6"
       >
-        <motion.section variants={fadeUp} className="space-y-3">
+        <m.section variants={fadeUp} className="space-y-3">
           <button
             type="button"
             onClick={() => navigate("/app/home")}
@@ -142,10 +142,10 @@ export default function DetectPage() {
               Use one clear photo to analyze visual quality indicators.
             </p>
           </div>
-        </motion.section>
+        </m.section>
 
         {/* Elegant Minimal Stepper */}
-        <motion.section variants={fadeUp} className="rounded-2xl border-2 border-ink bg-white px-4 py-3 shadow-brutal-xs">
+        <m.section variants={fadeUp} className="rounded-2xl border-2 border-ink bg-white px-4 py-3 shadow-brutal-xs">
           <div className="flex items-center justify-between">
             {workflowSteps.map((item, index) => {
               const isActive = index === activeStepIndex
@@ -175,10 +175,10 @@ export default function DetectPage() {
               )
             })}
           </div>
-        </motion.section>
+        </m.section>
 
         {/* Main Photo Card */}
-        <motion.section variants={fadeUp}>
+        <m.section variants={fadeUp}>
           <Card className="relative overflow-hidden rounded-[2rem] border-2 border-ink bg-white py-0 shadow-brutal-sm">
             <div className="absolute inset-x-0 top-0 h-2 bg-terracotta" />
             <CardContent className="space-y-5 p-5 pt-7">
@@ -269,7 +269,7 @@ export default function DetectPage() {
                   >
                     {isSubmitting ? (
                       <>
-                        <motion.div
+                        <m.div
                           animate={{ rotate: 360 }}
                           transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
                           className="h-4 w-4 rounded-full border-2 border-cream border-t-transparent"
@@ -289,8 +289,8 @@ export default function DetectPage() {
               {errorMessage ? <ErrorBanner message={errorMessage} /> : null}
             </CardContent>
           </Card>
-        </motion.section>
-      </motion.div>
+        </m.section>
+      </m.div>
 
       <input ref={fileInputRef} type="file" accept="image/*" className="hidden" />
     </div>

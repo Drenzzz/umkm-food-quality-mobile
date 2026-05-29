@@ -1,4 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom"
+import { domAnimation, LazyMotion } from "motion/react"
 
 import AuthBootstrapScreen from "./components/auth-bootstrap-screen"
 import RootErrorBoundary from "./components/root-error-boundary"
@@ -91,7 +92,9 @@ function App() {
       <ToastProvider>
         <ConfirmProvider>
           <AuthProvider>
-            <AppRoutes />
+            <LazyMotion features={domAnimation} strict>
+              <AppRoutes />
+            </LazyMotion>
           </AuthProvider>
         </ConfirmProvider>
       </ToastProvider>
