@@ -2,10 +2,13 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.tsx'
+import { attachScrollBoost, initPerfMode } from './lib/perf-mode'
 
 const rootElement = document.getElementById('root')
 
 if (rootElement) {
+  initPerfMode()
+
   rootElement.innerHTML = `
     <div style="min-height:100vh;display:flex;align-items:center;justify-content:center;background:#f4eadb;color:#1b1b1b;font-family:system-ui,sans-serif;text-align:center;padding:24px">
       <div>
@@ -21,4 +24,6 @@ if (rootElement) {
       <App />
     </StrictMode>,
   )
+
+  attachScrollBoost()
 }
