@@ -12,5 +12,5 @@ export default function PublicRoute() {
     return <Navigate to="/admin/dashboard" replace />
   }
 
-  return <Navigate to="/app/detect" replace />
+  return <Navigate to="/app/home" replace />
 }

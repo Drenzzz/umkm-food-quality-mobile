@@ -5,7 +5,7 @@ export default function AdminRoute() {
   const { isAdmin } = useAuth()
 
   if (!isAdmin) {
-    return <Navigate to="/app/detect" replace />
+    return <Navigate to="/app/home" replace />
   }
 
   return <Outlet />
