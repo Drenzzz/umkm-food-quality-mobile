@@ -205,7 +205,7 @@ export default function DetectPage() {
                       Change Photo
                     </button>
                     {isReady ? (
-                      <div className="absolute bottom-3 left-3 inline-flex items-center gap-2 rounded-xl border-2 border-ink bg-sage px-3 py-2 text-xs font-semibold text-cream shadow-brutal-xs">
+                      <div className="absolute bottom-3 left-3 inline-flex items-center gap-2 rounded-xl border-2 border-ink bg-sage px-3 py-2 text-xs font-semibold text-cream shadow-brutal-sage">
                         <CheckCircle2 className="h-3.5 w-3.5" />
                         Ready to Analyze
                       </div>

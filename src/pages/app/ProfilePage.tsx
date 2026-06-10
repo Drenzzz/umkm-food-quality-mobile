@@ -8,6 +8,7 @@ import { Card, CardContent } from "@/components/ui/card"
 import { ErrorBanner } from "@/components/error-banner"
 import { fetchHistoryList, type HistoryListItem } from "@/lib/api"
 import { useAuth } from "@/lib/auth-context"
+import { cn } from "@/lib/utils"
 
 
 const fadeUp: Variants = {
@@ -34,7 +35,7 @@ function getInitials(name?: string | null): string {
 function StatCard({ value, label, tone = "ink" }: { value: number | string; label: string; tone?: "ink" | "sage" | "terracotta" }) {
   const color = tone === "sage" ? "text-sage" : tone === "terracotta" ? "text-terracotta" : "text-ink"
   return (
-    <div className="rounded-2xl border-2 border-ink bg-white p-3 shadow-brutal-xs">
+    <div className={cn("rounded-2xl border-2 border-ink bg-white p-3", tone === "sage" ? "shadow-brutal-sage" : "shadow-brutal-xs")}>
       <p className={`font-mono text-2xl font-bold ${color}`}>{value}</p>
       <p className="text-[10px] font-semibold uppercase tracking-widest text-ink/45">{label}</p>
     </div>

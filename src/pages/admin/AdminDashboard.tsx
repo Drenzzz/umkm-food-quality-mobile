@@ -13,6 +13,7 @@ import {
 } from "@/lib/api"
 import { useAuth } from "@/lib/auth-context"
 import { ErrorBanner } from "@/components/error-banner"
+import { cn } from "@/lib/utils"
 
 
 const fadeUp: Variants = {
@@ -33,7 +34,7 @@ function MarqueeText({ text, className }: { text: string; className?: string }) 
   return (
     <span className="block overflow-hidden whitespace-nowrap" title={text}>
       <motion.span
-        className={className}
+        className={cn("gpu-layer", className)}
         animate={{ x: ["0%", "-50%"] }}
         transition={{ duration: Math.max(7, text.length * 0.18), repeat: Infinity, ease: "linear", repeatDelay: 1 }}
       >
@@ -204,11 +205,11 @@ export default function AdminDashboard() {
             <SummaryCard label="Total" value={summary.total_detections} />
             <SummaryCard label="Layak" value={summary.total_layak_jual} tone="sage" />
             <SummaryCard label="Tidak Layak Jual" value={summary.total_tidak_layak_jual} tone="terracotta" />
-            <SummaryCard label="Model" value={summary.active_model_version} marquee />
+            <SummaryCard label="Active Model" value={summary.active_model_version} marquee />
           </motion.section>
 
           <motion.section custom={2} variants={fadeUp}>
-            <Card className="relative overflow-hidden rounded-[2rem] border-2 border-ink bg-white py-0 shadow-brutal-sm">
+            <Card className="relative overflow-hidden rounded-[2rem] border-2 border-ink bg-white py-0 shadow-brutal-sage">
               <div className="absolute inset-x-0 top-0 h-2 bg-terracotta" />
               <CardContent className="p-5 pt-7">
                 <div className="mb-4 flex items-center justify-between">

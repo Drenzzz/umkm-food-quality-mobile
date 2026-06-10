@@ -161,7 +161,7 @@ export default function HomePage() {
             <p className="font-mono text-2xl font-bold text-ink">{history.length}</p>
             <p className="text-[10px] font-semibold uppercase tracking-widest text-ink/45">Total</p>
           </div>
-          <div className="rounded-2xl border-2 border-ink bg-sage/10 p-3 shadow-brutal-xs">
+          <div className="rounded-2xl border-2 border-ink bg-sage/10 p-3 shadow-brutal-sage">
             <p className="font-mono text-2xl font-bold text-sage">{sellableCount}</p>
             <p className="text-[10px] font-semibold uppercase tracking-widest text-ink/45">Layak</p>
           </div>
