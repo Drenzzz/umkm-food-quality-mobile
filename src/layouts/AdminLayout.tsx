@@ -14,7 +14,7 @@ export default function AdminLayout() {
   return (
     <div className="min-h-screen bg-background">
       <header className="border-b-2 border-ink bg-background pt-safe">
-        <div className="mx-auto flex max-w-md flex-col gap-4 px-5 py-4">
+        <div className="mx-auto flex max-w-md flex-col gap-4 px-5 py-4 sm:max-w-lg md:max-w-2xl">
           <div className="flex items-center justify-between gap-4">
             <h1 className="text-xl font-bold tracking-tight">Admin Panel</h1>
             <Link
@@ -44,7 +44,7 @@ export default function AdminLayout() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-md px-4 py-6">
+      <main className="mx-auto max-w-md px-4 py-6 pb-16 sm:max-w-lg md:max-w-2xl">
         <PageTransition>
           <Outlet />
         </PageTransition>

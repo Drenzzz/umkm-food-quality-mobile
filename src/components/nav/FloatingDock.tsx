@@ -21,8 +21,8 @@ export default function FloatingDock() {
   }
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-30 flex justify-center pb-safe px-4 pb-3">
-      <nav className="relative flex w-full max-w-sm items-end justify-around rounded-2xl border-2 border-ink bg-cream px-2 py-2 shadow-brutal sm:max-w-md">
+    <div className="fixed inset-x-0 bottom-0 z-30 flex justify-center pb-safe px-4">
+      <nav className="relative flex w-full max-w-sm items-end justify-around rounded-2xl border-2 border-ink bg-cream px-2 py-2 shadow-brutal sm:max-w-md md:max-w-2xl">
         {DOCK_NAV_ITEMS.map((item) => {
           const Icon = item.icon
           const isActive = isPathActive(item.path, location.pathname, item.isFab)
@@ -38,7 +38,7 @@ export default function FloatingDock() {
                 <m.div
                   whileTap={{ scale: 0.9 }}
                   transition={{ type: "spring", stiffness: 400, damping: 20 }}
-                  className="flex h-14 w-14 items-center justify-center rounded-full border-2 border-ink bg-terracotta shadow-brutal"
+                  className="gpu-layer flex h-14 w-14 items-center justify-center rounded-full border-2 border-ink bg-terracotta shadow-brutal"
                 >
                   <Icon className="h-6 w-6 text-cream" strokeWidth={2} />
                 </m.div>
@@ -59,7 +59,7 @@ export default function FloatingDock() {
                   {isActive && (
                     <m.div
                       layoutId="dock-active-bg"
-                      className="absolute inset-0 rounded-md bg-ink"
+                      className="gpu-layer absolute inset-0 rounded-md bg-ink"
                       initial={{ opacity: 0, scale: 0.8 }}
                       animate={{ opacity: 1, scale: 1 }}
                       exit={{ opacity: 0, scale: 0.8 }}

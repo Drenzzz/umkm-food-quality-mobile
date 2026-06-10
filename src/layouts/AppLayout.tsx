@@ -13,7 +13,7 @@ export default function AppLayout() {
   return (
     <div className="min-h-screen bg-background paper-texture">
       <header className="sticky top-0 z-20 border-b-2 border-ink bg-cream pt-safe">
-        <div className="mx-auto flex max-w-md items-center justify-between px-5 py-3 sm:max-w-lg">
+        <div className="mx-auto flex max-w-md items-center justify-between px-5 py-3 sm:max-w-lg md:max-w-2xl">
           <div className="flex items-center gap-3">
             <BrandLogo size="sm" />
             <span className="font-serif text-base italic text-ink">FoodQCheck</span>
@@ -30,7 +30,7 @@ export default function AppLayout() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-md px-4 py-6 pb-32 sm:max-w-lg">
+      <main className="mx-auto max-w-md px-4 py-6 pb-36 sm:max-w-lg md:max-w-2xl">
         <SwipeNavigator>
           <PageTransition>
             <Outlet />
