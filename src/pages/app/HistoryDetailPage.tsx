@@ -158,7 +158,7 @@ export default function HistoryDetailPage() {
         <Card className="relative overflow-hidden rounded-[2rem] border-2 border-ink bg-white py-0 shadow-brutal-sm">
           <div className={cn("absolute inset-x-0 top-0 h-2", isSellable ? "bg-sage" : "bg-terracotta")} />
           <CardContent className="space-y-5 p-6 pt-8">
-            <div className="relative overflow-hidden rounded-[1.5rem] border-2 border-ink bg-cream">
+            <div className="relative contain-paint overflow-hidden rounded-[1.5rem] border-2 border-ink bg-cream">
               <img src={item.image_url} alt={getLabelDisplay(item.label_key)} className="aspect-[4/3] w-full object-cover" />
               <ImageIcon className="absolute left-4 top-4 h-5 w-5 rounded-full bg-white/90 p-1 text-ink shadow-brutal-xs" />
             </div>

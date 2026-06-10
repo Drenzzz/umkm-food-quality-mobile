@@ -45,7 +45,7 @@ function RecentCard({ item }: { item: HistoryListItem }) {
       onClick={() => navigate(`/app/result/${item.id}`)}
       className="flex w-full items-center gap-3 rounded-2xl border border-ink/15 bg-white p-3 text-left transition-all active:translate-x-[1px] active:translate-y-[1px]"
     >
-      <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-xl border-2 border-ink/20 bg-cream">
+      <div className="relative h-12 w-12 shrink-0 contain-paint overflow-hidden rounded-xl border-2 border-ink/20 bg-cream">
         <img
           src={item.image_url}
           alt={item.label_key}

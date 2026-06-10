@@ -183,7 +183,7 @@ export default function DetectPage() {
             <div className="absolute inset-x-0 top-0 h-2 bg-terracotta" />
             <CardContent className="space-y-5 p-5 pt-7">
               {/* Photo Box */}
-              <div className="relative h-80 overflow-hidden rounded-[1.5rem] border-2 border-dashed border-ink bg-cream">
+              <div className="relative h-80 contain-paint overflow-hidden rounded-[1.5rem] border-2 border-dashed border-ink bg-cream">
                 <AnimatePresence>
                   {step === "detecting" && <ScannerOverlay />}
                 </AnimatePresence>

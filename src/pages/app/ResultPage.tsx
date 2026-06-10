@@ -182,7 +182,7 @@ export default function ResultPage() {
 
       <motion.section variants={fadeUp}>
         <Card className="overflow-hidden rounded-[2rem] border-2 border-ink bg-white py-0 shadow-brutal-sm">
-          <div className="relative flex h-64 w-full items-center justify-center bg-cream">
+          <div className="relative flex h-64 w-full items-center justify-center contain-paint bg-cream">
             {!isImageBroken ? (
               <img
                 src={result.image_url}
