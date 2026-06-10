@@ -20,7 +20,7 @@ export function ScannerOverlay({ active = true, className }: ScannerOverlayProps
 
       {/* Sweep line */}
       <m.div
-        className="absolute inset-x-0 h-0.5 bg-gradient-to-r from-transparent via-terracotta to-transparent"
+        className="gpu-layer absolute inset-x-0 h-0.5 bg-gradient-to-r from-transparent via-terracotta to-transparent"
         initial={{ top: "0%" }}
         animate={{ top: ["0%", "100%", "0%"] }}
         transition={{ duration: 2.2, ease: "easeInOut", repeat: Infinity }}

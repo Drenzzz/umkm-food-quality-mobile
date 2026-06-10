@@ -18,6 +18,7 @@ export function PageTransition({ children }: PageTransitionProps) {
       animate="animate"
       exit="exit"
       transition={{ duration: 0.22, ease: [0.25, 0.46, 0.45, 0.94] }}
+      className="gpu-layer"
     >
       {children}
     </m.div>
