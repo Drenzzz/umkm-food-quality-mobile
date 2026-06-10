@@ -1,20 +1,40 @@
 import { useCallback, useEffect, useState } from "react"
 import { useNavigate, useParams } from "react-router-dom"
-import { Image as ImageIcon } from "lucide-react"
+import { ArrowLeft, CalendarDays, Image as ImageIcon, ShieldCheck } from "lucide-react"
+import { motion, type Variants } from "motion/react"
 
-import { Badge } from "@/components/ui/badge"
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion"
 import { Button } from "@/components/ui/button"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
+import { ConfidenceRing } from "@/components/motion/ConfidenceRing"
+import { ErrorBanner } from "@/components/error-banner"
 import { fetchAdminDetectionDetail, type AdminDetectionDetailResponse } from "@/lib/api"
 import { useAuth } from "@/lib/auth-context"
+import { cn } from "@/lib/utils"
 
 
-function formatDate(isoString: string): string {
-  const date = new Date(isoString)
-  return date.toLocaleDateString("en-GB", {
+const fadeUp: Variants = {
+  hidden: { opacity: 0, y: 14 },
+  show: (i: number) => ({
+    opacity: 1,
+    y: 0,
+    transition: { delay: i * 0.06, duration: 0.34, ease: [0.22, 1, 0.36, 1] as const },
+  }),
+}
+
+
+function formatDateTime(isoString: string): string {
+  return new Date(isoString).toLocaleString("en-GB", {
     day: "2-digit",
     month: "short",
     year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
   })
 }
 
@@ -26,18 +46,22 @@ function getLabelDisplay(labelKey: string): string {
 }
 
 
-function getBadgeVariant(labelKey: string): "default" | "destructive" {
-  return labelKey === "layak_jual" ? "default" : "destructive"
+type LabelTone = {
+  accent: string
+  dotClass: string
+  toneClass: string
+  ringVariant: "sage" | "terracotta"
 }
 
 
-function DetailRow({ label, value }: { label: string; value: string | number }) {
-  return (
-    <div className="space-y-1">
-      <p className="text-xs text-muted-foreground">{label}</p>
-      <p className="break-words text-sm font-medium">{value}</p>
-    </div>
-  )
+function getLabelTone(labelKey: string): LabelTone {
+  const isSellable = labelKey === "layak_jual"
+  return {
+    accent: isSellable ? "var(--color-sage)" : "var(--color-terracotta)",
+    dotClass: isSellable ? "bg-sage" : "bg-terracotta",
+    toneClass: isSellable ? "text-sage" : "text-terracotta",
+    ringVariant: isSellable ? "sage" : "terracotta",
+  }
 }
 
 
@@ -46,17 +70,33 @@ function formatNumericValue(value: number): string {
 }
 
 
-function getConfidenceDescription(detail: AdminDetectionDetailResponse): string {
+function getConfidenceNote(detail: AdminDetectionDetailResponse): string {
   return `This score is confidence for '${detail.label_key}', not a standalone product quality percentage.`
 }
 
 
-function getThresholdDescription(detail: AdminDetectionDetailResponse): string {
+function getThresholdNote(detail: AdminDetectionDetailResponse): string {
   if (detail.label_key === "tidak_layak_jual") {
-    return `Prediction changes to '${detail.label_key}' when raw score reaches or exceeds the active threshold.`
+    return `Prediction flips to '${detail.label_key}' when raw score reaches or exceeds the active threshold.`
   }
 
-  return `Prediction stays '${detail.label_key}' when raw score remains below the active threshold.`
+  return `Prediction stays '${detail.label_key}' while raw score remains below the active threshold.`
+}
+
+
+function formatModelVersion(version: string): string {
+  if (version === "exp_007_manual_with_stik") return "umkm_food_quality_v1 (legacy)"
+  return version
+}
+
+
+function DetailRow({ label, value }: { label: string; value: string | number }) {
+  return (
+    <div className="min-w-0 space-y-1">
+      <p className="text-[10px] font-semibold uppercase tracking-widest text-ink/45">{label}</p>
+      <p className="break-words text-sm font-medium text-ink">{value}</p>
+    </div>
+  )
 }
 
 
@@ -67,6 +107,7 @@ export default function AdminDetectionDetailPage() {
   const [detail, setDetail] = useState<AdminDetectionDetailResponse | null>(null)
   const [errorMessage, setErrorMessage] = useState("")
   const [isLoading, setIsLoading] = useState(true)
+  const [isImageBroken, setIsImageBroken] = useState(false)
 
   const loadDetail = useCallback(async () => {
     if (!token) {
@@ -85,6 +126,7 @@ export default function AdminDetectionDetailPage() {
       const response = await fetchAdminDetectionDetail(token, detectionId)
       setDetail(response)
       setErrorMessage("")
+      setIsImageBroken(false)
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : "Failed to load detection detail")
     } finally {
@@ -102,106 +144,171 @@ export default function AdminDetectionDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="space-y-4">
-        <Button variant="link" className="h-auto p-0" onClick={() => navigate("/admin/detections")}>Back to detections</Button>
-        <h2 className="text-2xl font-bold tracking-tight">Detection Detail</h2>
-        <p className="text-sm text-muted-foreground">Loading detection detail...</p>
+      <div className="space-y-4 pb-32">
+        <div className="h-24 animate-pulse rounded-[2rem] border-2 border-ink bg-white shadow-brutal-sm" />
+        <div className="h-72 animate-pulse rounded-[2rem] border-2 border-ink bg-white shadow-brutal-sm" />
       </div>
     )
   }
 
   if (errorMessage || !detail) {
     return (
-      <div className="space-y-4">
-        <Button variant="link" className="h-auto p-0" onClick={() => navigate("/admin/detections")}>Back to detections</Button>
-        <h2 className="text-2xl font-bold tracking-tight">Detection Detail</h2>
-        <p className="text-sm text-destructive">{errorMessage || "Detection detail was not found"}</p>
+      <div className="space-y-5 pb-32">
         <Button
-          type="button"
-          variant="outline"
-          onClick={() => {
+          variant="link"
+          className="h-auto p-0 text-ink"
+          onClick={() => navigate("/admin/detections")}
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back to detections
+        </Button>
+        <ErrorBanner
+          message={errorMessage || "Detection detail was not found"}
+          onRetry={() => {
             setIsLoading(true)
             void loadDetail()
           }}
-        >
-          Try again
-        </Button>
+        />
       </div>
     )
   }
 
+  const tone = getLabelTone(detail.label_key)
+
   return (
-    <div className="space-y-5 pb-8">
-      <Button variant="link" className="h-auto p-0" onClick={() => navigate("/admin/detections")}>Back to detections</Button>
-
-      <div className="space-y-1">
-        <h2 className="text-2xl font-bold tracking-tight">Detection Detail</h2>
-        <p className="text-sm text-muted-foreground">Review full detection metadata.</p>
-      </div>
-
-      <Card className="rounded-xl border border-border py-0 shadow-none">
-        <CardContent className="space-y-4 p-4">
-          <div className="relative flex h-48 w-full items-center justify-center overflow-hidden rounded-xl bg-muted">
-            <img src={detail.image_url} alt={detail.label} className="absolute inset-0 h-full w-full object-cover" />
-            <ImageIcon className="h-10 w-10 text-muted-foreground" />
+    <motion.div initial="hidden" animate="show" className="space-y-5 pb-10">
+      <motion.section custom={0} variants={fadeUp} className="space-y-4">
+        <Button
+          variant="link"
+          className="h-auto p-0 text-ink/70 hover:text-ink"
+          onClick={() => navigate("/admin/detections")}
+        >
+          <ArrowLeft className="h-4 w-4" />
+          Back to detections
+        </Button>
+        <div className="space-y-2">
+          <div className="flex items-center gap-2">
+            <span className={cn("h-1 w-8", tone.dotClass)} />
+            <span className={cn("text-xs font-semibold uppercase tracking-widest", tone.toneClass)}>
+              Review Detail
+            </span>
           </div>
+          <h1 className="font-serif text-5xl leading-none text-ink">Detection Detail</h1>
+          <p className="text-sm text-muted-foreground">
+            Full inspection of this admin detection record, including model internals and prediction metadata.
+          </p>
+        </div>
+      </motion.section>
 
-          <div className="flex items-center justify-between gap-3">
-            <Badge variant={getBadgeVariant(detail.label_key)} className="h-6 px-3">
-              {getLabelDisplay(detail.label_key)}
-            </Badge>
-            <span className="text-xs text-muted-foreground">{formatDate(detail.created_at)}</span>
-          </div>
+      <motion.section custom={1} variants={fadeUp}>
+        <Card className="relative overflow-hidden rounded-[2rem] border-2 border-ink bg-white py-0 shadow-brutal-sm">
+          <div className="absolute inset-x-0 top-0 h-2" style={{ backgroundColor: tone.accent }} />
+          <CardContent className="space-y-5 p-5 pt-7">
+            <div className="relative contain-paint overflow-hidden rounded-[1.5rem] border-2 border-ink bg-cream">
+              {!isImageBroken ? (
+                <img
+                  src={detail.image_url}
+                  alt={getLabelDisplay(detail.label_key)}
+                  className="aspect-[4/3] w-full object-cover"
+                  onError={() => setIsImageBroken(true)}
+                />
+              ) : null}
+              {isImageBroken ? (
+                <div className="flex aspect-[4/3] w-full items-center justify-center">
+                  <ImageIcon className="h-12 w-12 text-ink/35" />
+                </div>
+              ) : null}
+            </div>
 
-          <div>
-            <p className="text-4xl font-bold tracking-tight">{detail.confidence_score}%</p>
-            <p className="text-sm text-muted-foreground">Confidence for predicted label</p>
-            <p className="mt-1 text-xs text-muted-foreground">{getConfidenceDescription(detail)}</p>
-          </div>
-        </CardContent>
-      </Card>
+            <div className="flex items-start justify-between gap-4">
+              <div className="min-w-0 flex-1 space-y-1">
+                <p className="text-[10px] font-semibold uppercase tracking-widest text-ink/45">Predicted Label</p>
+                <h2 className="font-serif text-4xl leading-none text-ink">{getLabelDisplay(detail.label_key)}</h2>
+                <div className="flex items-center gap-1.5 pt-2 text-xs text-muted-foreground">
+                  <CalendarDays className="h-3.5 w-3.5" />
+                  <span>{formatDateTime(detail.created_at)}</span>
+                </div>
+              </div>
+              <ConfidenceRing
+                value={detail.confidence_score}
+                size={96}
+                strokeWidth={7}
+                variant={tone.ringVariant}
+                decimals={1}
+                className="shrink-0"
+                valueClassName="text-lg"
+              />
+            </div>
 
-      <Card className="rounded-xl border border-border py-0 shadow-none">
-        <CardHeader className="px-4 pt-4">
-          <CardTitle>Detection Metadata</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4 p-4 pt-0">
-          <div className="grid grid-cols-2 gap-4">
-          <DetailRow label="Detection ID" value={`#${detail.id}`} />
-          <DetailRow label="User ID" value={`#${detail.user_id}`} />
-          <DetailRow label="Raw Score" value={formatNumericValue(detail.raw_score)} />
-          <DetailRow label="Threshold" value={formatNumericValue(detail.threshold_used)} />
-          <DetailRow label="Model Version" value={detail.model_version} />
-          <DetailRow label="Label Key" value={detail.label_key} />
-          </div>
-          <p className="text-xs text-muted-foreground">{getThresholdDescription(detail)}</p>
-        </CardContent>
-      </Card>
+            <div className="rounded-2xl border-2 border-ink/15 bg-cream px-4 py-3">
+              <p className="text-[10px] font-semibold uppercase tracking-widest text-ink/45">Confidence Note</p>
+              <p className="mt-1 text-sm leading-relaxed text-ink/80">{getConfidenceNote(detail)}</p>
+            </div>
+          </CardContent>
+        </Card>
+      </motion.section>
 
-      <Card className="rounded-xl border border-border py-0 shadow-none">
-        <CardHeader className="px-4 pt-4">
-          <CardTitle>Inference Metadata</CardTitle>
-        </CardHeader>
-        <CardContent className="grid grid-cols-2 gap-4 p-4 pt-0">
-          <DetailRow label="Active Model" value={detail.active_model_id} />
-          <DetailRow label="Prediction Mode" value={detail.prediction_mode} />
-          <DetailRow label="Class Index Layak" value={detail.class_indices.layak_jual ?? "N/A"} />
-          <DetailRow label="Class Index Tidak Layak" value={detail.class_indices.tidak_layak_jual ?? "N/A"} />
-        </CardContent>
-      </Card>
+      <motion.section custom={2} variants={fadeUp}>
+        <Card className="rounded-[2rem] border-2 border-ink bg-white py-0 shadow-brutal-sm">
+          <CardContent className="space-y-4 p-5">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-widest text-ink/45">Section</p>
+              <h3 className="font-serif text-2xl text-ink">Detection Metadata</h3>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <DetailRow label="Detection ID" value={`#${detail.id}`} />
+              <DetailRow label="User ID" value={`#${detail.user_id}`} />
+              <DetailRow label="Raw Score" value={formatNumericValue(detail.raw_score)} />
+              <DetailRow label="Threshold" value={formatNumericValue(detail.threshold_used)} />
+              <DetailRow label="Model Version" value={formatModelVersion(detail.model_version)} />
+              <DetailRow label="Label Key" value={detail.label_key} />
+            </div>
+            <p className="rounded-2xl border-2 border-ink/15 bg-cream px-4 py-3 text-xs leading-relaxed text-muted-foreground">
+              {getThresholdNote(detail)}
+            </p>
+          </CardContent>
+        </Card>
+      </motion.section>
 
-      <Card className="rounded-xl border border-border py-0 shadow-none">
-        <CardHeader className="px-4 pt-4">
-          <CardTitle>Explanation</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4 p-4 pt-0 text-sm text-muted-foreground">
-          <p>{detail.explanation}</p>
-          <div className="space-y-1">
-            <p className="text-xs text-muted-foreground">Image URL</p>
-            <p className="break-all text-foreground">{detail.image_url}</p>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+      <motion.section custom={3} variants={fadeUp}>
+        <Card className="rounded-[2rem] border-2 border-ink bg-white py-0 shadow-brutal-sm">
+          <CardContent className="space-y-4 p-5">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-widest text-ink/45">Section</p>
+              <h3 className="font-serif text-2xl text-ink">Inference Metadata</h3>
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <DetailRow label="Active Model" value={detail.active_model_id} />
+              <DetailRow label="Prediction Mode" value={detail.prediction_mode} />
+              <DetailRow label="Class Index Layak" value={detail.class_indices.layak_jual ?? "N/A"} />
+              <DetailRow label="Class Index Tidak Layak" value={detail.class_indices.tidak_layak_jual ?? "N/A"} />
+            </div>
+          </CardContent>
+        </Card>
+      </motion.section>
+
+      <motion.section custom={4} variants={fadeUp}>
+        <Accordion
+          className="rounded-[2rem] border-2 border-ink bg-white shadow-brutal-sm"
+          defaultValue={["explanation"]}
+        >
+          <AccordionItem value="explanation" className="border-ink/15 data-open:bg-transparent">
+            <AccordionTrigger className="px-5 py-4 text-base font-semibold text-ink hover:no-underline">
+              <span className="inline-flex items-center gap-2">
+                <ShieldCheck className="h-4 w-4 text-sage" />
+                Explanation
+              </span>
+            </AccordionTrigger>
+            <AccordionContent className="px-5 pb-5 text-sm leading-relaxed text-muted-foreground">
+              <p>{detail.explanation}</p>
+              <div className="mt-4 space-y-1 border-t-2 border-ink/10 pt-3">
+                <p className="text-[10px] font-semibold uppercase tracking-widest text-ink/45">Image URL</p>
+                <p className="break-all text-foreground">{detail.image_url}</p>
+              </div>
+            </AccordionContent>
+          </AccordionItem>
+        </Accordion>
+      </motion.section>
+    </motion.div>
   )
 }
