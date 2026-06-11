@@ -30,6 +30,7 @@ export function SignupForm({ className }: { className?: string }) {
   const [password, setPassword] = useState("")
   const [confirmPassword, setConfirmPassword] = useState("")
   const [showPassword, setShowPassword] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [agreed, setAgreed] = useState(false)
   const [errorMessage, setErrorMessage] = useState("")
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -123,8 +124,10 @@ export function SignupForm({ className }: { className?: string }) {
             <Input
               id="password"
               type={showPassword ? "text" : "password"}
-              placeholder="Min. 8 karakter"
+              placeholder="Min. 8 karakter (huruf besar, kecil, angka)"
               required
+              minLength={8}
+              maxLength={128}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className={cn(inputClass, "pr-12")}
@@ -143,15 +146,26 @@ export function SignupForm({ className }: { className?: string }) {
           <Label htmlFor="confirm-password" className="text-xs font-semibold uppercase tracking-widest text-ink/60">
             Konfirmasi Password
           </Label>
-          <Input
-            id="confirm-password"
-            type="password"
-            placeholder="Ulangi password"
-            required
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-            className={inputClass}
-          />
+          <div className="relative">
+            <Input
+              id="confirm-password"
+              type={showConfirmPassword ? "text" : "password"}
+              placeholder="Ulangi password"
+              required
+              minLength={8}
+              maxLength={128}
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              className={cn(inputClass, "pr-12")}
+            />
+            <button
+              type="button"
+              onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-ink/40 hover:text-ink transition-colors"
+            >
+              {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
+          </div>
         </motion.div>
 
         <motion.div custom={5} variants={fieldVariants} initial="hidden" animate="visible" className="flex items-start gap-3 pt-1">
