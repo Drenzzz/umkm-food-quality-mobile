@@ -82,59 +82,29 @@ bun run android:run
 - Untuk device fisik via WiFi, backend lokal laptop harus diakses lewat IP LAN laptop.
 - Jika WiFi/LAN memblok koneksi antar device, gunakan mode USB `adb reverse`.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## Deep Links
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+App mendukung deep link untuk verifikasi email dan reset password via `foodqcheck://` custom URL scheme.
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+### Testing Deep Link di Emulator
+
+Ambil token dari log backend (baris `Use this link to verify your email`), lalu jalankan:
+
+```bash
+adb shell am start -a android.intent.action.VIEW -d "foodqcheck://verify-email?token=TOKEN_HERE" com.drenzzz.foodqcheck
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+### Production Deep Links (Android App Links)
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+Untuk production, gunakan `https://` scheme dengan domain `foodqcheck.drenzzz.dev`. Persyaratan:
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+1. Host `/.well-known/assetlinks.json` di domain
+2. Tambah intent filter `autoVerify="true"` di `AndroidManifest.xml` untuk `https://foodqcheck.drenzzz.dev`
+3. Update backend env: `VERIFY_EMAIL_FRONTEND_URL=https://foodqcheck.drenzzz.dev/verify-email`
+
+### Flow Verifikasi Email
+
+1. User register → backend kirim email dengan link verifikasi
+2. User klik link → app terbuka langsung (via deep link)
+3. User klik "Verify Email" → selesai
+4. Jika user sudah login, klik link verifikasi tetap berhasil (halaman verify bisa diakses kapan saja)
