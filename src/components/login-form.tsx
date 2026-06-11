@@ -9,7 +9,6 @@ import { cn } from "@/lib/utils"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { fetchCurrentUser, loginUser } from "@/lib/api"
-import { setStoredToken } from "@/lib/auth"
 import { useAuth } from "@/lib/auth-context"
 import { BrandLogo } from "@/components/brand/BrandLogo"
 
@@ -40,7 +39,6 @@ export function LoginForm({ className }: { className?: string }) {
 
     try {
       const loginResponse = await loginUser({ email, password })
-      await setStoredToken(loginResponse.access_token)
       const user = await fetchCurrentUser(loginResponse.access_token)
       await signIn(loginResponse.access_token, user)
       navigate(user.role === "admin" ? "/admin/dashboard" : "/app/home", { replace: true })

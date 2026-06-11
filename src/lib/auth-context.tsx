@@ -9,6 +9,7 @@ import {
   isAdminUser,
   isAuthReady,
   setAuthReady,
+  setStoredToken,
   setStoredUser,
 } from "@/lib/auth"
 
@@ -41,6 +42,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [])
 
   const signIn = useCallback(async (token: string, user: AuthUser) => {
+    await setStoredToken(token)
     await setStoredUser(user)
     await setAuthReady()
     setState({ token, user, isBootstrapping: false })
