@@ -27,7 +27,6 @@ export default defineConfig({
           }
           if (id.includes('motion')) return 'motion-vendor'
           if (id.includes('@capacitor')) return 'capacitor-vendor'
-          if (id.includes('recharts')) return 'chart-vendor'
           if (id.includes('@base-ui/react') || id.includes('lucide-react') || id.includes('sonner')) {
             return 'ui-vendor'
           }
