@@ -1,9 +1,10 @@
-import { useMemo, useState } from "react"
+import { useCallback, useMemo, useState } from "react"
 import { Link, useNavigate, useSearchParams } from "react-router-dom"
 import { ArrowLeft, MailCheck } from "lucide-react"
 import { motion, type Variants } from "motion/react"
 
-import { verifyEmail } from "@/lib/api"
+import { fetchCurrentUser, verifyEmail } from "@/lib/api"
+import { useAuth } from "@/lib/auth-context"
 import { useToast } from "@/lib/toast-context"
 import { cn } from "@/lib/utils"
 
@@ -22,11 +23,12 @@ export default function VerifyEmailPage() {
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const { showToast } = useToast()
+  const { token, refreshUser } = useAuth()
   const [errorMessage, setErrorMessage] = useState("")
   const [isSubmitting, setIsSubmitting] = useState(false)
   const verificationToken = useMemo(() => searchParams.get("token") ?? "", [searchParams])
 
-  async function handleVerify() {
+  const handleVerify = useCallback(async () => {
     setErrorMessage("")
 
     if (!verificationToken) {
@@ -39,7 +41,14 @@ export default function VerifyEmailPage() {
     try {
       const response = await verifyEmail({ token: verificationToken })
       showToast({ type: "success", message: response.message })
-      navigate("/login", { replace: true })
+
+      if (token) {
+        const freshUser = await fetchCurrentUser(token)
+        await refreshUser(freshUser)
+        navigate("/app/home", { replace: true })
+      } else {
+        navigate("/login", { replace: true })
+      }
     } catch (error) {
       const message = error instanceof Error ? error.message : "Email verification failed"
       setErrorMessage(message)
@@ -47,7 +56,7 @@ export default function VerifyEmailPage() {
     } finally {
       setIsSubmitting(false)
     }
-  }
+  }, [verificationToken, token, refreshUser, navigate, showToast])
 
   return (
     <div className="relative min-h-screen bg-cream paper-texture px-6 py-12">
