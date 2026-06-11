@@ -505,6 +505,12 @@ function extractNativeErrorMessage(status: number, data: unknown): string {
     if (typeof detail === "string") {
       return detail
     }
+    if (Array.isArray(detail) && detail.length > 0) {
+      const first = detail[0] as { msg?: string }
+      if (typeof first?.msg === "string") {
+        return first.msg
+      }
+    }
   }
   return `Request failed with status ${status}`
 }
@@ -512,8 +518,17 @@ function extractNativeErrorMessage(status: number, data: unknown): string {
 
 async function extractFetchErrorMessage(response: Response): Promise<string> {
   try {
-    const payload = (await response.json()) as { detail?: string }
-    return payload.detail ?? `Request failed with status ${response.status}`
+    const payload = (await response.json()) as { detail?: unknown }
+    if (typeof payload.detail === "string") {
+      return payload.detail
+    }
+    if (Array.isArray(payload.detail) && payload.detail.length > 0) {
+      const first = payload.detail[0] as { msg?: string }
+      if (typeof first?.msg === "string") {
+        return first.msg
+      }
+    }
+    return `Request failed with status ${response.status}`
   } catch {
     return `Request failed with status ${response.status}`
   }

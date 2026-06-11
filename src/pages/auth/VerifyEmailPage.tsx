@@ -26,7 +26,7 @@ export default function VerifyEmailPage() {
   const { token, refreshUser } = useAuth()
   const [errorMessage, setErrorMessage] = useState("")
   const [isSubmitting, setIsSubmitting] = useState(false)
-  const verificationToken = useMemo(() => searchParams.get("token") ?? "", [searchParams])
+  const verificationToken = useMemo(() => (searchParams.get("token") ?? "").trim(), [searchParams])
 
   const handleVerify = useCallback(async () => {
     setErrorMessage("")
@@ -39,6 +39,7 @@ export default function VerifyEmailPage() {
     setIsSubmitting(true)
 
     try {
+      console.log("[VerifyEmail] sending token:", verificationToken, "len:", verificationToken.length)
       const response = await verifyEmail({ token: verificationToken })
       showToast({ type: "success", message: response.message })
 

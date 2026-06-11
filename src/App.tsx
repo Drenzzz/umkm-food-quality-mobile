@@ -30,6 +30,7 @@ import AdminDetectionDetailPage from "./pages/admin/AdminDetectionDetailPage"
 import { AuthProvider, useAuth } from "./lib/auth-context"
 import { ConfirmProvider } from "./lib/confirm-context"
 import { ToastProvider } from "./lib/toast-context"
+import { DeepLinkListener } from "./lib/deep-link"
 
 
 function AppRoutes() {
@@ -41,6 +42,7 @@ function AppRoutes() {
 
   return (
     <BrowserRouter>
+      <DeepLinkListener />
       <Routes>
         <Route element={<PublicRoute />}>
           <Route path="/login" element={<LoginPage />} />

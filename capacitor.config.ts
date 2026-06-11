@@ -11,6 +11,15 @@ const config: CapacitorConfig = {
   android: {
     backgroundColor: "#f4eadb",
     allowMixedContent: false,
+    intentFilter: [
+      {
+        action: "VIEW",
+        data: [
+          { scheme: "foodqcheck" },
+        ],
+        autoVerify: true,
+      },
+    ],
   },
 }
 
