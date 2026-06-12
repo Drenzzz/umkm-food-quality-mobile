@@ -2,11 +2,15 @@
 # Build the Android APK (debug or release).
 #
 # Usage:
-#   ./scripts/build-apk.sh debug              # debug APK (no signing)
-#   ./scripts/build-apk.sh release            # release APK (unsigned)
-#   ./scripts/build-apk.sh release <keystore> <alias>   # signed release
+#   ./scripts/build-apk.sh debug
+#   ./scripts/build-apk.sh release
+#   ./scripts/build-apk.sh release release.keystore foodqcheck
+#   ./scripts/build-apk.sh release release.keystore foodqcheck -p <password>
 #
 # Output: android/app/build/outputs/apk/{debug,release}/app-{debug,release}.apk
+#
+# Env:
+#   KEYSTORE_PASSWORD  - skip the interactive password prompt when set
 
 set -euo pipefail
 
@@ -19,8 +23,13 @@ KEYSTORE="${2:-}"
 KEY_ALIAS="${3:-}"
 
 if [[ "${VARIANT}" != "debug" && "${VARIANT}" != "release" ]]; then
-  echo "Usage: $0 [debug|release] [<keystore-path> <alias>]" >&2
+  echo "Usage: $0 [debug|release] [<keystore-path> <alias> [-p <password>]]" >&2
   exit 1
+fi
+
+# Shift past positional args if -p password was provided
+if [[ "${4:-}" == "-p" ]]; then
+  KEYSTORE_PASSWORD="${5:-}"
 fi
 
 if ! command -v bun >/dev/null 2>&1; then
@@ -47,6 +56,17 @@ else
   VITE_API_BASE_URL="${VITE_API_BASE_URL}" bun run build
 fi
 
+if [[ -n "${KEYSTORE}" && -n "${KEY_ALIAS}" ]]; then
+  # Resolve the keystore path to absolute so it works after we cd into android/
+  if [[ "${KEYSTORE}" != /* ]]; then
+    KEYSTORE="$(cd "$(dirname "${KEYSTORE}")" 2>/dev/null && pwd)/$(basename "${KEYSTORE}")" || KEYSTORE="${APP_DIR}/${KEYSTORE}"
+  fi
+  if [[ ! -f "${KEYSTORE}" ]]; then
+    echo "[FAIL] Keystore not found: ${KEYSTORE}" >&2
+    exit 1
+  fi
+fi
+
 echo "=== 3/5 Syncing web build to native android"
 bun run cap:sync android
 
@@ -62,10 +82,6 @@ else
     ./gradlew assembleRelease
     APK_PATH="app/build/outputs/apk/release/app-release-unsigned.apk"
   else
-    if [[ ! -f "${KEYSTORE}" ]]; then
-      echo "[FAIL] Keystore not found: ${KEYSTORE}" >&2
-      exit 1
-    fi
     if [[ -z "${KEYSTORE_PASSWORD:-}" ]]; then
       read -rs -p "Keystore password: " KEYSTORE_PASSWORD
       echo
