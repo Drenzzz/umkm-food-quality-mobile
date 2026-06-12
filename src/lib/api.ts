@@ -414,10 +414,9 @@ function buildRequestUrl(path: string): string {
 async function request<T>(path: string, options: RequestOptions): Promise<T> {
   const url = buildRequestUrl(path)
 
-  if (shouldPreferFetchForLocalDev(url)) {
-    return fetchRequest<T>(url, options)
-  }
-
+  // On native platforms (Android/iOS), always use CapacitorHttp which properly
+  // handles HTTP/HTTPS requests. The browser fetch() API on Android WebView
+  // does not support http:// URLs, causing "Failed to fetch" errors.
   if (Capacitor.isNativePlatform()) {
     try {
       const response = await CapacitorHttp.request({
@@ -460,20 +459,6 @@ async function request<T>(path: string, options: RequestOptions): Promise<T> {
   }
 
   return fetchRequest<T>(url, options)
-}
-
-
-function shouldPreferFetchForLocalDev(url: string): boolean {
-  if (!Capacitor.isNativePlatform()) {
-    return false
-  }
-
-  try {
-    const parsed = new URL(url)
-    return parsed.hostname === "127.0.0.1" || parsed.hostname === "localhost"
-  } catch {
-    return false
-  }
 }
 
 
