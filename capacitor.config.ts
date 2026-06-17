@@ -3,7 +3,7 @@ import type { CapacitorConfig } from "@capacitor/cli"
 
 const config: CapacitorConfig = {
   appId: "com.drenzzz.foodqcheck",
-  appName: "Food Q Check",
+  appName: "FoodQCheck",
   webDir: "dist",
   server: {
     androidScheme: "https",
@@ -20,6 +20,15 @@ const config: CapacitorConfig = {
         autoVerify: true,
       },
     ],
+  },
+  plugins: {
+    SplashScreen: {
+      launchShowDuration: 1500,
+      backgroundColor: "#f4eadb",
+      showSpinner: false,
+      androidSplashResourceName: "splash",
+      androidScaleType: "CENTER_CROP",
+    },
   },
 }
 

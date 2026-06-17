@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Food Q Check</string>
-    <string name="title_activity_main">Food Q Check</string>
+    <string name="app_name">FoodQCheck</string>
+    <string name="title_activity_main">FoodQCheck</string>
     <string name="package_name">com.drenzzz.foodqcheck</string>
     <string name="custom_url_scheme">com.drenzzz.foodqcheck</string>
 </resources>
