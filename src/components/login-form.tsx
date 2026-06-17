@@ -110,12 +110,6 @@ export function LoginForm({ className }: { className?: string }) {
           </div>
         </motion.div>
 
-        <motion.div custom={3} variants={fieldVariants} initial="hidden" animate="visible" className="-mt-1 text-right">
-          <Link to="/forgot-password" className="text-sm font-semibold text-terracotta underline underline-offset-4">
-            Forgot password?
-          </Link>
-        </motion.div>
-
         {errorMessage ? (
           <motion.p
             initial={{ opacity: 0, x: -8 }}

@@ -4,14 +4,12 @@ import { ArrowRight, BookOpen, ScanSearch, Sparkles } from "lucide-react"
 import { motion, type Variants } from "motion/react"
 
 import { Button } from "@/components/ui/button"
-import { EmailVerificationBanner } from "@/components/email-verification-banner"
 import { Card, CardContent } from "@/components/ui/card"
 import { ConfidenceRing } from "@/components/motion/ConfidenceRing"
 import { EmptyState } from "@/components/empty-state"
-import { fetchHistoryList, resendVerification, type HistoryListItem, type HistoryDetailResponse } from "@/lib/api"
+import { fetchHistoryList, type HistoryListItem, type HistoryDetailResponse } from "@/lib/api"
 import { getLatestDetection } from "@/lib/detect"
 import { useAuth } from "@/lib/auth-context"
-import { useToast } from "@/lib/toast-context"
 import { cn } from "@/lib/utils"
 
 
@@ -69,11 +67,8 @@ function RecentCard({ item }: { item: HistoryListItem }) {
 export default function HomePage() {
   const navigate = useNavigate()
   const { token, user } = useAuth()
-  const { showToast } = useToast()
   const [history, setHistory] = useState<HistoryListItem[]>([])
   const [latestResult, setLatestResult] = useState<HistoryDetailResponse | null>(null)
-  const [isResendingVerification, setIsResendingVerification] = useState(false)
-
   const firstName = user?.name?.split(" ")[0] ?? "Warga"
 
   const loadData = useCallback(async () => {
@@ -95,24 +90,6 @@ export default function HomePage() {
   const sellableCount = history.filter((item) => item.label_key === "layak_jual").length
   const rejectedCount = history.filter((item) => item.label_key === "tidak_layak_jual").length
   const recentItems = history.slice(0, 3)
-
-  async function handleResendVerification() {
-    if (!token) {
-      return
-    }
-
-    setIsResendingVerification(true)
-
-    try {
-      const response = await resendVerification(token)
-      showToast({ type: "success", message: response.message })
-    } catch (error) {
-      const message = error instanceof Error ? error.message : "Verification email request failed"
-      showToast({ type: "error", message })
-    } finally {
-      setIsResendingVerification(false)
-    }
-  }
 
   return (
     <motion.div
@@ -147,12 +124,6 @@ export default function HomePage() {
           Mulai Deteksi
         </Button>
       </motion.section>
-
-      {user && !user.email_verified_at ? (
-        <motion.section variants={fadeUp}>
-          <EmailVerificationBanner isResending={isResendingVerification} onResend={() => void handleResendVerification()} />
-        </motion.section>
-      ) : null}
 
       {/* Stats triplet */}
       {history.length > 0 && (

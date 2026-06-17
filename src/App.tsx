@@ -10,10 +10,6 @@ import AppLayout from "./layouts/AppLayout"
 import AdminLayout from "./layouts/AdminLayout"
 import LoginPage from "./pages/auth/LoginPage"
 import RegisterPage from "./pages/auth/RegisterPage"
-import VerifyEmailInfoPage from "./pages/auth/VerifyEmailInfoPage"
-import ForgotPasswordPage from "./pages/auth/ForgotPasswordPage"
-import ResetPasswordPage from "./pages/auth/ResetPasswordPage"
-import VerifyEmailPage from "./pages/auth/VerifyEmailPage"
 import HomePage from "./pages/app/HomePage"
 import DetectPage from "./pages/app/DetectPage"
 import HistoryPage from "./pages/app/HistoryPage"
@@ -47,12 +43,7 @@ function AppRoutes() {
         <Route element={<PublicRoute />}>
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
-          <Route path="/verify-email-info" element={<VerifyEmailInfoPage />} />
-          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-          <Route path="/reset-password" element={<ResetPasswordPage />} />
         </Route>
-
-        <Route path="/verify-email" element={<VerifyEmailPage />} />
 
         <Route element={<ProtectedRoute />}>
           <Route path="/app" element={<AppLayout />}>

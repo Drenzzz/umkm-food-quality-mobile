@@ -12,6 +12,7 @@ import {
   setStoredToken,
   setStoredUser,
 } from "@/lib/auth"
+import { clearLatestDetection } from "@/lib/detect"
 
 
 type AuthState = {
@@ -45,6 +46,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await setStoredToken(token)
     await setStoredUser(user)
     await setAuthReady()
+    clearLatestDetection()
     setState({ token, user, isBootstrapping: false })
   }, [])
 

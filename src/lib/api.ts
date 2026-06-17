@@ -157,17 +157,6 @@ type ChangePasswordPayload = {
 }
 
 
-type ForgotPasswordPayload = {
-  email: string
-}
-
-
-type ResetPasswordPayload = {
-  token: string
-  new_password: string
-}
-
-
 type DeleteAccountPayload = {
   current_password: string
 }
@@ -175,11 +164,6 @@ type DeleteAccountPayload = {
 
 export type MessageResponse = {
   message: string
-}
-
-
-type VerifyEmailPayload = {
-  token: string
 }
 
 
@@ -227,40 +211,6 @@ export async function changePassword(token: string, payload: ChangePasswordPaylo
       Authorization: `Bearer ${token}`,
     },
     data: payload,
-  })
-}
-
-
-export async function requestPasswordReset(payload: ForgotPasswordPayload): Promise<MessageResponse> {
-  return request<MessageResponse>("/auth/forgot-password", {
-    method: "POST",
-    data: payload,
-  })
-}
-
-
-export async function resetPassword(payload: ResetPasswordPayload): Promise<MessageResponse> {
-  return request<MessageResponse>("/auth/reset-password", {
-    method: "POST",
-    data: payload,
-  })
-}
-
-
-export async function verifyEmail(payload: VerifyEmailPayload): Promise<MessageResponse> {
-  return request<MessageResponse>("/auth/verify-email", {
-    method: "POST",
-    data: payload,
-  })
-}
-
-
-export async function resendVerification(token: string): Promise<MessageResponse> {
-  return request<MessageResponse>("/auth/resend-verification", {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
   })
 }
 
