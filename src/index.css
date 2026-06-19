@@ -291,6 +291,44 @@
     animation: status-ping 2s ease-in-out infinite;
   }
 
+  /* Toast neo-brutalist slide-in from left */
+  @keyframes cn-toast-slide-in {
+    0% {
+      opacity: 0;
+      transform: translateX(-110%);
+    }
+    100% {
+      opacity: 1;
+      transform: translateX(0);
+    }
+  }
+
+  @keyframes cn-toast-slide-out {
+    0% {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    100% {
+      opacity: 0;
+      transform: translateX(-110%);
+    }
+  }
+
+  /* Override default sonner fade-in with our slide */
+  [data-sonner-toast][data-mounted='true'] {
+    animation-name: cn-toast-slide-in;
+    animation-duration: 300ms;
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    animation-fill-mode: forwards;
+  }
+
+  [data-sonner-toast][data-visible='false'] {
+    animation-name: cn-toast-slide-out;
+    animation-duration: 200ms;
+    animation-timing-function: ease-out;
+    animation-fill-mode: forwards;
+  }
+
   /* Safe area padding for floating dock */
   .pb-safe {
     padding-bottom: max(1rem, env(safe-area-inset-bottom));

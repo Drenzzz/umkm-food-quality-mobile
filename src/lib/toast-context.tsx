@@ -4,7 +4,7 @@ import { toast } from "sonner"
 import { Toaster } from "@/components/ui/sonner"
 
 
-export type ToastType = "success" | "error" | "info"
+export type ToastType = "success" | "error" | "info" | "warning"
 
 export type ToastItem = {
   id: string
@@ -44,7 +44,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastContext.Provider value={value}>
       {children}
-      <Toaster richColors position="top-center" closeButton visibleToasts={4} />
+      <Toaster position="top-center" closeButton visibleToasts={4} />
     </ToastContext.Provider>
   )
 }
