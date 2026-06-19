@@ -168,6 +168,7 @@ export default function ResultPage() {
               </div>
               <ConfidenceRing
                 value={result.confidence_score}
+                variant={result.label_key === "layak_jual" ? "sage" : "terracotta"}
                 size={112}
                 strokeWidth={8}
                 decimals={1}
