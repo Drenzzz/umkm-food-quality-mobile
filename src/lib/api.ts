@@ -239,6 +239,9 @@ export async function detectProduct(token: string, payload: DetectPayload): Prom
 
 export type HistoryListResponse = {
   items: HistoryListItem[]
+  total: number
+  offset: number
+  limit: number
 }
 
 
@@ -247,8 +250,8 @@ type BulkDeleteHistoryPayload = {
 }
 
 
-export async function fetchHistoryList(token: string): Promise<HistoryListResponse> {
-  return request<HistoryListResponse>("/history", {
+export async function fetchHistoryList(token: string, offset = 0, limit = 20): Promise<HistoryListResponse> {
+  return request<HistoryListResponse>(`/history?offset=${offset}&limit=${limit}`, {
     method: "GET",
     headers: {
       Authorization: `Bearer ${token}`,

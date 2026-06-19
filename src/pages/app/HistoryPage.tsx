@@ -133,14 +133,18 @@ export default function HistoryPage() {
   const { confirm } = useConfirm()
   const { showToast } = useToast()
   const [items, setItems] = useState<HistoryListItem[]>([])
+  const [total, setTotal] = useState(0)
+  const [offset, setOffset] = useState(0)
   const [filter, setFilter] = useState<FilterValue>("all")
   const [selectedIds, setSelectedIds] = useState<number[]>([])
   const [errorMessage, setErrorMessage] = useState("")
   const [isDeleting, setIsDeleting] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
+  const [isLoadingMore, setIsLoadingMore] = useState(false)
   const deferredFilter = useDeferredValue(filter)
+  const PAGE_SIZE = 20
 
-  const loadHistory = useCallback(async () => {
+  const loadHistory = useCallback(async (reset = true) => {
     if (!token) {
       setErrorMessage("Login required")
       setIsLoading(false)
@@ -148,19 +152,28 @@ export default function HistoryPage() {
     }
 
     try {
-      const response = await fetchHistoryList(token)
-      setItems(response.items)
+      const newOffset = reset ? 0 : offset
+      const response = await fetchHistoryList(token, newOffset, PAGE_SIZE)
+      if (reset) {
+        setItems(response.items)
+        setOffset(response.items.length)
+      } else {
+        setItems((current) => [...current, ...response.items])
+        setOffset((current) => current + response.items.length)
+      }
+      setTotal(response.total)
       setErrorMessage("")
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : "Failed to load history")
     } finally {
       setIsLoading(false)
+      setIsLoadingMore(false)
     }
-  }, [token])
+  }, [token, offset])
 
   useEffect(() => {
-    void loadHistory()
-  }, [loadHistory])
+    void loadHistory(true)
+  }, [token])
 
   const filteredItems = useMemo(() => {
     if (deferredFilter === "all") return items
@@ -198,6 +211,7 @@ export default function HistoryPage() {
     try {
       await deleteHistoryBulk(token, { ids: selectedIds })
       setItems((current) => current.filter((item) => !selectedIds.includes(item.id)))
+      setTotal((current) => current - selectedIds.length)
       setSelectedIds([])
       showToast({ type: "success", message: "Selected history deleted successfully" })
     } catch (error) {
@@ -232,7 +246,7 @@ export default function HistoryPage() {
 
       <m.section variants={fadeUp} className="grid grid-cols-3 gap-2">
         <div className="rounded-2xl border-2 border-ink bg-white p-3 shadow-brutal-xs">
-          <p className="font-mono text-2xl font-bold text-ink">{items.length}</p>
+          <p className="font-mono text-2xl font-bold text-ink">{total}</p>
           <p className="text-[10px] uppercase tracking-widest text-ink/45">Total</p>
         </div>
         <div className="rounded-2xl border-2 border-ink bg-sage/10 p-3 shadow-brutal-xs">
@@ -330,6 +344,20 @@ export default function HistoryPage() {
               onSelect={toggleItemSelection}
             />
           ))}
+          {items.length < total && !isSelectionMode && (
+            <Button
+              type="button"
+              variant="outline"
+              className="h-12 w-full rounded-2xl border-2 border-ink bg-white text-ink shadow-brutal-xs"
+              onClick={() => {
+                setIsLoadingMore(true)
+                void loadHistory(false)
+              }}
+              disabled={isLoadingMore}
+            >
+              {isLoadingMore ? "Loading..." : `Load More (${items.length} of ${total})`}
+            </Button>
+          )}
         </m.div>
       )}
     </m.div>
