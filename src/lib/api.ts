@@ -22,7 +22,6 @@ type LoginResponse = {
   access_token: string
   token_type: string
   expires_in_minutes: number
-  email_verified_at: string | null
 }
 
 
