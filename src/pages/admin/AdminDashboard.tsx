@@ -166,6 +166,8 @@ export default function AdminDashboard() {
   }, [token])
 
   useEffect(() => {
+    // Valid data-fetching-on-mount pattern: loadDashboard calls setState
+    // which is expected for async data loading.
     void loadDashboard()
   }, [loadDashboard])
 

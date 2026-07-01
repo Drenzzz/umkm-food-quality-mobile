@@ -33,6 +33,7 @@ export function DeepLinkListener() {
       }
     })
 
+    // eslint-disable-next-line prefer-const -- handle must be assigned after async init
     handle = App.addListener("appUrlOpen", (event) => {
       const parsed = parseDeepLink(event.url)
       if (parsed) {
