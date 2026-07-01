@@ -42,6 +42,7 @@ export default function DetectPage() {
         source,
         resultType: CameraResultType.Base64,
         quality: 85,
+        width: 1280,
         allowEditing: false,
       })
 
