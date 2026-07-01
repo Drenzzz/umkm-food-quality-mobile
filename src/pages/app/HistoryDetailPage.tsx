@@ -167,6 +167,17 @@ export default function HistoryDetailPage() {
               <p className="text-2xl font-semibold text-ink">{getLabelDisplay(item.label_key)}</p>
               <p className="text-sm text-muted-foreground">Saved on {formatDate(item.created_at)}</p>
               <p className="rounded-2xl border-2 border-ink bg-cream px-4 py-3 text-sm leading-relaxed text-ink">{item.explanation}</p>
+
+              {item.heatmap_base64 ? (
+                <div className="space-y-2">
+                  <p className="text-xs font-semibold uppercase tracking-widest text-ink/45">Visual Analysis</p>
+                  <img
+                    src={`data:image/png;base64,${item.heatmap_base64}`}
+                    alt="Grad-CAM heatmap"
+                    className="w-full rounded-xl border-2 border-ink object-contain"
+                  />
+                </div>
+              ) : null}
             </div>
 
             {errorMessage ? (

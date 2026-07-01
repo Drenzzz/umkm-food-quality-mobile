@@ -198,6 +198,24 @@ export default function ResultPage() {
         </Card>
       </motion.section>
 
+      {result.heatmap_base64 ? (
+        <motion.section variants={fadeUp}>
+          <Card className="overflow-hidden rounded-[2rem] border-2 border-ink bg-white py-0 shadow-brutal-sm">
+            <div className="px-5 pt-4 pb-2">
+              <p className="text-xs font-semibold uppercase tracking-widest text-ink/45">Visual Analysis</p>
+              <p className="mt-1 text-xs text-muted-foreground">Heatmap shows which areas the model focused on</p>
+            </div>
+            <div className="relative flex h-56 w-full items-center justify-center bg-cream px-4 pb-4">
+              <img
+                src={`data:image/png;base64,${result.heatmap_base64}`}
+                alt="Grad-CAM heatmap"
+                className="h-full w-full rounded-xl object-contain"
+              />
+            </div>
+          </Card>
+        </motion.section>
+      ) : null}
+
       <motion.section variants={fadeUp}>
         <Accordion className="rounded-[2rem] border-2 border-ink bg-white shadow-brutal-sm" defaultValue={["explanation"]}>
           <AccordionItem value="explanation" className="border-ink/15 data-open:bg-transparent">

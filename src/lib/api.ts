@@ -35,6 +35,7 @@ export type DetectResponse = {
   model_version: string
   explanation: string
   image_url: string
+  heatmap_base64: string | null
   created_at: string
 }
 
@@ -59,6 +60,7 @@ export type HistoryDetailResponse = {
   model_version: string
   explanation: string
   image_url: string
+  heatmap_base64: string | null
   created_at: string
 }
 
