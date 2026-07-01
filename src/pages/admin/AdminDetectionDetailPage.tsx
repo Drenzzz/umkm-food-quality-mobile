@@ -248,6 +248,24 @@ export default function AdminDetectionDetailPage() {
         </Card>
       </motion.section>
 
+      {detail.heatmap_base64 ? (
+        <motion.section custom={1.5} variants={fadeUp}>
+          <Card className="overflow-hidden rounded-[2rem] border-2 border-ink bg-white py-0 shadow-brutal-sm">
+            <CardContent className="space-y-3 p-5">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-widest text-ink/45">Visual Analysis</p>
+                <p className="mt-1 text-xs text-muted-foreground">Grad-CAM heatmap — areas the model focused on</p>
+              </div>
+              <img
+                src={`data:image/png;base64,${detail.heatmap_base64}`}
+                alt="Grad-CAM heatmap"
+                className="w-full rounded-xl border-2 border-ink object-contain"
+              />
+            </CardContent>
+          </Card>
+        </motion.section>
+      ) : null}
+
       <motion.section custom={2} variants={fadeUp}>
         <Card className="rounded-[2rem] border-2 border-ink bg-white py-0 shadow-brutal-sm">
           <CardContent className="space-y-4 p-5">

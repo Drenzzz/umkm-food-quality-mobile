@@ -95,6 +95,7 @@ export type AdminDetectionDetailResponse = {
   model_version: string
   explanation: string
   image_url: string
+  heatmap_base64: string | null
   created_at: string
   active_model_id: string
   prediction_mode: string
