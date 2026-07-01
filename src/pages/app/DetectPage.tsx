@@ -12,6 +12,7 @@ import { detectProduct } from "@/lib/api"
 import { useAuth } from "@/lib/auth-context"
 import { setLatestDetection } from "@/lib/detect"
 import { uploadImageToCloudinary, base64ToBlob, CloudinaryUploadError } from "@/lib/cloudinary"
+import { useNetworkStatus } from "@/lib/use-network-status"
 import { cn } from "@/lib/utils"
 
 
@@ -29,6 +30,7 @@ const photoTips = ["Bright light", "Centered product", "Plain background"]
 export default function DetectPage() {
   const navigate = useNavigate()
   const { token } = useAuth()
+  const isOnline = useNetworkStatus()
   const [imageUrl, setImageUrl] = useState("")
   const [previewUrl, setPreviewUrl] = useState<string | null>(null)
   const [errorMessage, setErrorMessage] = useState("")
@@ -287,6 +289,9 @@ export default function DetectPage() {
                 </div>
               )}
 
+              {!isOnline && (
+                <ErrorBanner message="Tidak ada koneksi internet. Periksa jaringan Anda dan coba lagi." />
+              )}
               {errorMessage ? <ErrorBanner message={errorMessage} /> : null}
             </CardContent>
           </Card>
