@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils"
-import logoSrc from "@/assets/logo.png"
+import logoSrc from "@/assets/logo.webp"
 
 type BrandLogoProps = {
   size?: "sm" | "md" | "lg"
