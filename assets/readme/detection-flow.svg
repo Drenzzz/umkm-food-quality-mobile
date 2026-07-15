@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="330" viewBox="0 0 1200 330" role="img" aria-labelledby="title desc">
+  <title id="title">Alur deteksi FoodQCheck</title>
+  <desc id="desc">Pengguna memilih foto, aplikasi mengunggah gambar, API menganalisisnya, lalu aplikasi menampilkan dan menyimpan hasil.</desc>
+  <rect width="1200" height="330" rx="28" fill="#1f1b18"/>
+  <text x="58" y="62" fill="#f4eadb" font-family="Georgia, serif" font-size="35" font-weight="700">Dari foto ke keputusan</text>
+  <text x="58" y="92" fill="#c8bfb5" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="18">Alur utama aplikasi dari perangkat pengguna hingga hasil yang dapat dibuka kembali.</text>
+  <g transform="translate(58 140)" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif">
+    <rect width="230" height="126" rx="16" fill="#f4eadb"/>
+    <text x="24" y="35" fill="#ba552d" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700">01 / PICK</text>
+    <text x="24" y="72" fill="#1f1b18" font-size="21" font-weight="800">Kamera / galeri</text>
+    <text x="24" y="99" fill="#4d453e" font-size="16">Foto produk yang jelas.</text>
+    <path d="M250 63H308" stroke="#9ab59c" stroke-width="4"/>
+    <path d="M299 53L312 63L299 73" fill="none" stroke="#9ab59c" stroke-width="4"/>
+    <rect x="332" width="198" height="126" rx="16" fill="#ba552d"/>
+    <text x="356" y="35" fill="#f4eadb" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700">02 / UPLOAD</text>
+    <text x="356" y="72" fill="#f4eadb" font-size="23" font-weight="800">Cloudinary</text>
+    <text x="356" y="99" fill="#f4eadb" font-size="16">URL gambar yang aman.</text>
+    <path d="M550 63H608" stroke="#f4eadb" stroke-width="4"/>
+    <path d="M599 53L612 63L599 73" fill="none" stroke="#f4eadb" stroke-width="4"/>
+    <rect x="632" width="220" height="126" rx="16" fill="#f4eadb"/>
+    <text x="656" y="35" fill="#ba552d" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700">03 / ANALYZE</text>
+    <text x="656" y="72" fill="#1f1b18" font-size="23" font-weight="800">POST /detect</text>
+    <text x="656" y="99" fill="#4d453e" font-size="16">MobileNetV2 di API.</text>
+    <path d="M872 63H930" stroke="#9ab59c" stroke-width="4"/>
+    <path d="M921 53L934 63L921 73" fill="none" stroke="#9ab59c" stroke-width="4"/>
+    <rect x="954" width="188" height="126" rx="16" fill="#9ab59c"/>
+    <text x="978" y="35" fill="#1f1b18" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="13" font-weight="700">04 / REVIEW</text>
+    <text x="978" y="67" fill="#1f1b18" font-size="21" font-weight="800">Hasil</text>
+    <text x="978" y="92" fill="#1f1b18" font-size="21" font-weight="800">dan riwayat</text>
+    <text x="978" y="113" fill="#1f1b18" font-size="15">Dapat dibuka ulang.</text>
+  </g>
+</svg>
